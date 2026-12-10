@@ -169,3 +169,7 @@ backend/.env
 
 # VS Code
 .vscode/
+
+# Postman local files
+.postman/
+postman/
