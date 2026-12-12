@@ -61,9 +61,11 @@ async function start() {
         });
 
     } catch (error) {
-        console.error("Could not start the server:", error.message);
-        process.exit(1);
-    }
+    console.error("Could not start the server:");
+    console.error(error);
+    console.error("Error details:", error?.stack || "No stack trace available");
+    process.exit(1);
+}
 }
 
 start();

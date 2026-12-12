@@ -1,16 +1,17 @@
 
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
 
 import AuthCard from "../components/auth/AuthCard";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
 import Button from "../components/ui/Button";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { loginAccount } from "../services/auth";
 
 function Login() {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -39,11 +40,14 @@ function Login() {
     setIsSubmitting(true);
 
     try {
-      const result = await loginAccount(formData);
+     const result = await loginAccount(formData);
 
-      setSuccess(
-        `Welcome back, ${result.user.name}. You are logged in.`
-      );
+    sessionStorage.setItem(
+    "fixpointUser",
+    JSON.stringify(result.user)
+  );
+
+    navigate("/dashboard", { replace: true });
 
       setFormData((current) => ({
         ...current,

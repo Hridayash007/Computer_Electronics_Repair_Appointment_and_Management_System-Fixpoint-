@@ -6,11 +6,29 @@ id SERIAL PRIMARY KEY,
 name VARCHAR(100) NOT NULL,
 email VARCHAR(255) UNIQUE NOT NULL,
 password_hash TEXT NOT NULL,
-role VARCHAR(20) NOT NULL DEFAULT 'student'
-CHECK (role IN ('admin', 'teacher', 'student')),
+role VARCHAR(20) NOT NULL DEFAULT 'customer'
+CHECK (role IN ('admin', 'technician', 'customer')),
 created_at TIMESTAMP NOT NULL DEFAULT NOW()
 )
 `);
+
+  // Bring databases created by the earlier student/teacher scaffold up to date.
+  await pool.query(`
+    UPDATE users
+    SET role = CASE role
+      WHEN 'student' THEN 'customer'
+      WHEN 'teacher' THEN 'technician'
+      ELSE role
+    END
+    WHERE role IN ('student', 'teacher')
+  `);
+  await pool.query("ALTER TABLE users ALTER COLUMN role SET DEFAULT 'customer'");
+  await pool.query("ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check");
+  await pool.query(`
+    ALTER TABLE users
+    ADD CONSTRAINT users_role_check
+    CHECK (role IN ('admin', 'technician', 'customer'))
+  `);
 }
 
 const PUBLIC_COLUMNS = "id, name, email, role, created_at";
@@ -27,12 +45,12 @@ export async function findById(id) {
   );
   return result.rows[0];
 }
-export async function createUser(name, email, passwordHash) {
+export async function createUser(name, email, passwordHash, role = "customer") {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash)
-VALUES ($1, $2, $3)
+    `INSERT INTO users (name, email, password_hash, role)
+VALUES ($1, $2, $3, $4)
 RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash],
+    [name, email, passwordHash, role],
   );
   return result.rows[0];
 }

@@ -1,10 +1,26 @@
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
 
 function Navbar() {
+  const navigate = useNavigate();
+
+  const [user, setUser] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("fixpointUser"));
+    } catch {
+      return null;
+    }
+  });
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("fixpointUser");
+    setUser(null);
+    navigate("/", { replace: true });
+  };
+
   return (
     <nav className="home-navbar">
-
       {/* FixPoint Logo */}
       <Link to="/" className="home-logo">
         FixPoint
@@ -15,19 +31,40 @@ function Navbar() {
         <Link to="/">Home</Link>
         <a href="/#features">Features</a>
         <Link to="/terms">Terms & Conditions</Link>
+
+        {user && (
+          <Link to="/dashboard">Dashboard</Link>
+        )}
       </div>
 
       {/* Authentication Buttons */}
       <div className="nav-buttons">
-        <Link to="/login" className="nav-login">
-          Log in
-        </Link>
+        {user ? (
+          <>
+            <span className="navbar-user">
+              {user.name || "Welcome"}
+            </span>
 
-        <Link to="/register" className="nav-register">
-          Get Started
-        </Link>
+            <button
+              type="button"
+              className="nav-logout"
+              onClick={handleLogout}
+            >
+              Log out
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/login" className="nav-login">
+              Log in
+            </Link>
+
+            <Link to="/register" className="nav-register">
+              Get Started
+            </Link>
+          </>
+        )}
       </div>
-
     </nav>
   );
 }

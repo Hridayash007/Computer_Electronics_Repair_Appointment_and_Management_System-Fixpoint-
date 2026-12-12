@@ -1,7 +1,7 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateRegister(body) {
-  const { name, email, password } = body ?? {};
+  const { name, email, password, role } = body ?? {};
   if (
     typeof name !== "string" ||
     typeof email !== "string" ||
@@ -9,8 +9,14 @@ export function validateRegister(body) {
   ) {
     return "Name, email and password are required";
   }
+  if (!["customer", "technician"].includes(role)) {
+    return "Choose customer or technician as your role";
+  }
   if (name.trim().length < 2) {
     return "Name must be at least 2 characters";
+  }
+  if (name.trim().length > 100) {
+    return "Name must be at most 100 characters";
   }
   if (!EMAIL_REGEX.test(email.trim())) {
     return "Email is not valid";
@@ -24,7 +30,7 @@ export function validateRegister(body) {
   return null;
 }
 export function validateLogin(body) {
-  const { email, password } = body ?? {};
+  const { email, password, role } = body ?? {};
   if (
     typeof email !== "string" ||
     typeof password !== "string" ||
@@ -32,6 +38,9 @@ export function validateLogin(body) {
     !password
   ) {
     return "Email and password are required";
+  }
+  if (!["customer", "technician"].includes(role)) {
+    return "Choose customer or technician as your role";
   }
   return null;
 }

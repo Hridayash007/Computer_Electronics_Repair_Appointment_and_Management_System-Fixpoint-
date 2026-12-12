@@ -19,13 +19,7 @@ export async function register(req, res) {
 
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
-  const role = req.body.role || "customer";
-
-  const allowedRoles = ["admin", "technician", "customer"];
-
-  if (!allowedRoles.includes(role)) {
-    throw new AppError("Invalid user role", 400);
-  }
+  const role = req.body.role;
 
   const existing = await findByEmail(email);
 
@@ -53,6 +47,13 @@ export async function login(req, res) {
   const email = req.body.email.trim().toLowerCase();
   const user = await findByEmail(email);
 
+  if (user && req.body.role !== user.role) {
+    throw new AppError(
+      "This account is not registered as the selected role",
+      401
+    );
+  }
+
   const passwordMatches = user
     ? await bcrypt.compare(req.body.password, user.password_hash)
     : false;
@@ -72,6 +73,7 @@ export async function login(req, res) {
       name: user.name,
       email: user.email,
       role: user.role,
+      created_at: user.created_at,
     },
   });
 }
