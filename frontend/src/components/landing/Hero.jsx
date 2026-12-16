@@ -1,7 +1,16 @@
 
 import { Link } from "react-router-dom";
+import { useState } from "react";
 
 function Hero() {
+  const [user] = useState(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem("fixpointUser"));
+    } catch {
+      return null;
+    }
+  });
+
   return (
     <section className="hero-section" id="home">
 
@@ -23,14 +32,29 @@ function Hero() {
           repair process with FixPoint.
         </p>
 
+        {/* Conditional Hero Buttons */}
         <div className="hero-buttons">
-          <Link to="/register" className="primary-btn">
-            Get Started
-          </Link>
+          {user ? (
+            <>
+              <Link to="/dashboard" className="primary-btn">
+                Go to Dashboard
+              </Link>
 
-          <Link to="/login" className="secondary-btn">
-            Log in
-          </Link>
+              <a href="/#features" className="secondary-btn">
+                Explore Features
+              </a>
+            </>
+          ) : (
+            <>
+              <Link to="/register" className="primary-btn">
+                Get Started
+              </Link>
+
+              <Link to="/login" className="secondary-btn">
+                Log in
+              </Link>
+            </>
+          )}
         </div>
 
         <div className="hero-note">

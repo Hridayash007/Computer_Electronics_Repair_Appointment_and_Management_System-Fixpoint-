@@ -1,9 +1,10 @@
 
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 
 function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [user, setUser] = useState(() => {
     try {
@@ -13,6 +14,8 @@ function Navbar() {
     }
   });
 
+  const isDashboard = location.pathname === "/dashboard";
+
   const handleLogout = () => {
     sessionStorage.removeItem("fixpointUser");
     setUser(null);
@@ -21,7 +24,7 @@ function Navbar() {
 
   return (
     <nav className="home-navbar">
-      {/* FixPoint Logo */}
+      {/* Logo */}
       <Link to="/" className="home-logo">
         FixPoint
       </Link>
@@ -29,8 +32,13 @@ function Navbar() {
       {/* Navigation Links */}
       <div className="nav-links">
         <Link to="/">Home</Link>
-        <a href="/#features">Features</a>
-        <Link to="/terms">Terms & Conditions</Link>
+
+        {!isDashboard && (
+          <>
+            <a href="/#features">Features</a>
+            <Link to="/terms">Terms & Conditions</Link>
+          </>
+        )}
 
         {user && (
           <Link to="/dashboard">Dashboard</Link>
