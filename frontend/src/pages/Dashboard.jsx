@@ -29,27 +29,6 @@ const customerRepairs = [
   },
 ];
 
-const technicianJobs = [
-  {
-    ticket: "RP-1042",
-    device: "Dell XPS 13",
-    issue: "Battery drains fast",
-    due: "Today",
-  },
-  {
-    ticket: "RP-1045",
-    device: "HP Pavilion",
-    issue: "Cracked screen",
-    due: "Tomorrow",
-  },
-  {
-    ticket: "RP-1047",
-    device: "Lenovo T14",
-    issue: "No boot, SSD",
-    due: "Thursday",
-  },
-];
-
 function StatCard({ number, label }) {
   return (
     <div className="dashboard-stat-card">
@@ -69,7 +48,6 @@ function StatusBadge({ status }) {
   );
 }
 
-// User account information
 function AccountDetails({ user }) {
   const createdAt = user.created_at
     ? new Date(user.created_at)
@@ -84,9 +62,7 @@ function AccountDetails({ user }) {
     <div className="dashboard-account-details">
       <div>
         <span>Account Role</span>
-        <strong>
-          {user.role.charAt(0).toUpperCase() + user.role.slice(1)}
-        </strong>
+        <strong>Customer</strong>
       </div>
 
       <div>
@@ -97,24 +73,30 @@ function AccountDetails({ user }) {
   );
 }
 
-// Customer Dashboard
-function CustomerDashboard({ user }) {
+function CustomerDashboardContent({ user }) {
   return (
     <>
+      {/* Dashboard Heading */}
       <div className="dashboard-heading">
         <div>
-          <h1>Dashboard</h1>
+          <h1>Customer Dashboard</h1>
 
-          <p>Welcome back, {user.name || "Customer"}.</p>
+          <p>
+            Welcome back, {user.name || "Customer"}.
+          </p>
 
           <AccountDetails user={user} />
         </div>
 
-        <a href="#book-repair" className="dashboard-primary-button">
+        <a
+          href="#book-repair"
+          className="dashboard-primary-button"
+        >
           Book a repair
         </a>
       </div>
 
+      {/* Dashboard Statistics */}
       <div className="dashboard-stats">
         <StatCard number="1" label="Active repair" />
         <StatCard number="1" label="Upcoming appointment" />
@@ -122,7 +104,10 @@ function CustomerDashboard({ user }) {
         <StatCard number="1" label="Awaiting feedback" />
       </div>
 
+      {/* Dashboard Main Content */}
       <div className="dashboard-grid customer-grid">
+
+        {/* My Repairs */}
         <section className="dashboard-panel" id="repairs">
           <div className="panel-heading">
             <h2>My repairs</h2>
@@ -157,16 +142,23 @@ function CustomerDashboard({ user }) {
         </section>
 
         <div className="dashboard-side-column">
+
+          {/* Repair Progress */}
           <section className="dashboard-panel">
             <div className="panel-heading">
               <h2>Repair progress</h2>
               <span className="panel-ticket">RP-1042</span>
             </div>
 
-            <p className="progress-title">Repair in progress</p>
+            <p className="progress-title">
+              Repair in progress
+            </p>
 
             <div className="progress-track">
-              <div className="progress-fill" style={{ width: "80%" }} />
+              <div
+                className="progress-fill"
+                style={{ width: "80%" }}
+              />
             </div>
 
             <div className="progress-details">
@@ -185,7 +177,11 @@ function CustomerDashboard({ user }) {
             </div>
           </section>
 
-          <section className="dashboard-panel" id="book-repair">
+          {/* Upcoming Appointment */}
+          <section
+            className="dashboard-panel"
+            id="book-repair"
+          >
             <h2>Upcoming appointment</h2>
 
             <div className="appointment-details">
@@ -202,146 +198,32 @@ function CustomerDashboard({ user }) {
               <strong>Battery replacement</strong>
             </div>
 
-            <button type="button" className="dashboard-secondary-button">
+            <button
+              type="button"
+              className="dashboard-secondary-button"
+            >
               Reschedule
             </button>
           </section>
+
         </div>
       </div>
     </>
   );
 }
 
-// Technician Dashboard
-function TechnicianDashboard({ user }) {
-  return (
-    <>
-      <div className="dashboard-heading">
-        <div>
-          <h1>Dashboard</h1>
-
-          <p>Welcome back, {user.name || "Technician"}.</p>
-
-          <AccountDetails user={user} />
-        </div>
-
-        <button type="button" className="dashboard-primary-button">
-          Record parts used
-        </button>
-      </div>
-
-      <div className="dashboard-stats">
-        <StatCard number="3" label="Jobs assigned today" />
-        <StatCard number="1" label="Due today" />
-        <StatCard number="2" label="In progress" />
-        <StatCard number="9" label="Completed this week" />
-      </div>
-
-      <div className="dashboard-grid technician-grid">
-        <section className="dashboard-panel" id="jobs">
-          <div className="panel-heading">
-            <h2>Assigned jobs</h2>
-            <a href="#jobs">View all</a>
-          </div>
-
-          <div className="dashboard-table-wrapper">
-            <table className="dashboard-table">
-              <thead>
-                <tr>
-                  <th>Ticket</th>
-                  <th>Device</th>
-                  <th>Issue</th>
-                  <th>Due</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {technicianJobs.map((job) => (
-                  <tr key={job.ticket}>
-                    <td>{job.ticket}</td>
-                    <td>{job.device}</td>
-                    <td>{job.issue}</td>
-                    <td>
-                      <StatusBadge status={job.due} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <div className="dashboard-side-column">
-          <section className="dashboard-panel">
-            <h2>Job progress</h2>
-
-            {[
-              { ticket: "RP-1042", device: "Dell XPS 13", step: 80 },
-              { ticket: "RP-1045", device: "HP Pavilion", step: 40 },
-              { ticket: "RP-1047", device: "Lenovo T14", step: 20 },
-            ].map((job) => (
-              <div className="job-progress-item" key={job.ticket}>
-                <div className="job-progress-heading">
-                  <strong>
-                    {job.ticket} - {job.device}
-                  </strong>
-                  <span>Step {job.step / 20} of 5</span>
-                </div>
-
-                <div className="progress-track">
-                  <div
-                    className="progress-fill"
-                    style={{ width: `${job.step}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </section>
-
-          <section className="dashboard-panel" id="parts">
-            <h2>Parts for my jobs</h2>
-
-            <div className="parts-list">
-              <div>
-                <span>XPS 13 battery</span>
-                <StatusBadge status="2 left" />
-              </div>
-
-              <div>
-                <span>15.6" FHD screen</span>
-                <StatusBadge status="3 left" />
-              </div>
-
-              <div>
-                <span>512GB NVMe SSD</span>
-                <StatusBadge status="9 left" />
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
-    </>
-  );
-}
-
-// Main Dashboard
 function Dashboard() {
-  const storedUser = sessionStorage.getItem("fixpointUser");
-
-  if (!storedUser) {
-    return <Navigate to="/login" replace />;
-  }
-
-  let user;
+  let user = null;
 
   try {
-    user = JSON.parse(storedUser);
+    user = JSON.parse(
+      sessionStorage.getItem("fixpointUser")
+    );
   } catch {
-    sessionStorage.removeItem("fixpointUser");
-    return <Navigate to="/login" replace />;
+    user = null;
   }
 
-  if (!user || !["customer", "technician"].includes(user.role)) {
+  if (!user || user.role !== "customer") {
     return <Navigate to="/login" replace />;
   }
 
@@ -349,11 +231,7 @@ function Dashboard() {
     <Layout>
       <div className="dashboard-page">
         <div className="dashboard-container">
-          {user.role === "technician" ? (
-            <TechnicianDashboard user={user} />
-          ) : (
-            <CustomerDashboard user={user} />
-          )}
+          <CustomerDashboardContent user={user} />
         </div>
       </div>
     </Layout>
