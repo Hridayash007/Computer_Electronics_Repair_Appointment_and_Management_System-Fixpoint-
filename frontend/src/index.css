@@ -1964,15 +1964,15 @@ body {
 }
 
 
+
 /* ================================
    ADMIN INVENTORY PAGE
 ================================ */
 
-
-/* ADMIN INVENTORY PAGE */
-
 .admin-inventory-page {
-  min-height: 80vh;
+  width: 100%;
+  min-height: calc(100vh - 70px);
+  box-sizing: border-box;
   background: #f5f7fa;
   padding: 35px 24px 50px;
 }
@@ -1981,6 +1981,10 @@ body {
   max-width: 1200px;
   margin: 0 auto;
 }
+
+/* ================================
+   HEADER
+================================ */
 
 .inventory-header {
   display: flex;
@@ -2002,18 +2006,6 @@ body {
   margin: 0;
 }
 
-.inventory-section-heading h2 {
-  color: #14213f;
-  font-size: 18px;
-  margin: 0 0 5px;
-}
-
-.inventory-section-heading p {
-  color: #8993a0;
-  font-size: 13px;
-  margin: 0;
-}
-
 .inventory-add-button {
   background: #109f8c;
   color: white;
@@ -2023,11 +2015,17 @@ body {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
 }
 
 .inventory-add-button:hover {
   background: #0b8879;
 }
+
+/* ================================
+   INVENTORY STATISTICS
+================================ */
 
 .inventory-stats {
   display: grid;
@@ -2063,6 +2061,10 @@ body {
   color: #c33e43;
 }
 
+/* ================================
+   INVENTORY TABLE
+================================ */
+
 .inventory-table-card {
   background: white;
   border: 1px solid #e8edf1;
@@ -2072,6 +2074,18 @@ body {
 
 .inventory-section-heading {
   margin-bottom: 18px;
+}
+
+.inventory-section-heading h2 {
+  color: #14213f;
+  font-size: 18px;
+  margin: 0 0 5px;
+}
+
+.inventory-section-heading p {
+  color: #8993a0;
+  font-size: 13px;
+  margin: 0;
 }
 
 .inventory-table-wrapper {
@@ -2104,6 +2118,14 @@ body {
   border-bottom: none;
 }
 
+.inventory-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+/* ================================
+   INVENTORY STATUS
+================================ */
+
 .inventory-status {
   display: inline-block;
   padding: 5px 10px;
@@ -2127,6 +2149,17 @@ body {
   background: #fbe5e6;
 }
 
+/* ================================
+   INVENTORY ACTION BUTTONS
+================================ */
+
+.inventory-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+
 .inventory-action-button {
   background: transparent;
   border: none;
@@ -2134,11 +2167,31 @@ body {
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  padding: 0;
 }
 
 .inventory-action-button:hover {
   text-decoration: underline;
 }
+
+.inventory-delete-button {
+  background: transparent;
+  border: none;
+  color: #c33e43;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.inventory-delete-button:hover {
+  color: #a52d33;
+  text-decoration: underline;
+}
+
+/* ================================
+   EMPTY STATE & ERROR
+================================ */
 
 .inventory-empty {
   text-align: center;
@@ -2146,7 +2199,20 @@ body {
   padding: 25px;
 }
 
-/* Modal */
+.inventory-error {
+  color: #c0392b;
+  background: #fff0f0;
+  border: 1px solid #f3c6c6;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+/* ================================
+   INVENTORY MODAL
+================================ */
+
 .inventory-modal-overlay {
   position: fixed;
   inset: 0;
@@ -2161,6 +2227,9 @@ body {
 .inventory-modal {
   width: 100%;
   max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
   background: white;
   border-radius: 14px;
   padding: 24px;
@@ -2228,6 +2297,10 @@ body {
   gap: 12px;
 }
 
+/* ================================
+   MODAL BUTTONS
+================================ */
+
 .inventory-modal-actions {
   display: flex;
   justify-content: flex-end;
@@ -2244,6 +2317,10 @@ body {
   cursor: pointer;
 }
 
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
 @media (max-width: 700px) {
   .admin-inventory-page {
     padding: 25px 14px;
@@ -2254,12 +2331,21 @@ body {
   }
 
   .inventory-header {
+    width: 100%;
     align-items: flex-start;
     flex-direction: column;
   }
 
+  .inventory-add-button {
+    width: 100%;
+  }
+
   .inventory-table-card {
     padding: 12px;
+  }
+
+  .inventory-actions {
+    gap: 12px;
   }
 }
 
@@ -2267,57 +2353,8 @@ body {
   .inventory-form-row {
     grid-template-columns: 1fr;
   }
-}
 
-
-/* Consistent page spacing below the shared navbar */
-.admin-inventory-page {
-  width: 100%;
-  min-height: calc(100vh - 70px);
-  box-sizing: border-box;
-}
-
-/* Better button alignment */
-.inventory-add-button {
-  white-space: nowrap;
-  transition: background 0.2s ease;
-}
-
-/* Table hover effect */
-.inventory-table tbody tr:hover {
-  background: #f8fafc;
-}
-
-/* Better modal responsiveness */
-.inventory-modal {
-  max-height: 90vh;
-  overflow-y: auto;
-  box-sizing: border-box;
-}
-
-@media (max-width: 700px) {
-  .inventory-header {
-    width: 100%;
-  }
-
-  .inventory-add-button {
-    width: 100%;
+  .inventory-modal {
+    padding: 18px;
   }
 }
-
-
-.inventory-delete-button {
-  background: transparent;
-  border: none;
-  color: #c33e43;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-left: 12px;
-}
-
-.inventory-delete-button:hover {
-  color: #a52d33;
-  text-decoration: underline;
-}
-
