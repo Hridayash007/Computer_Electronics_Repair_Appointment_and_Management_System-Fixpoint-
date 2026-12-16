@@ -14,25 +14,14 @@ function Navbar() {
     }
   });
 
-  // Identify all dashboard pages
-  const dashboardPaths = [
+  const isDashboard = [
     "/dashboard",
     "/admin/dashboard",
+    "/admin/inventory",
     "/technician/dashboard",
-  ];
+  ].includes(location.pathname);
 
-  const isDashboard = dashboardPaths.includes(location.pathname);
-
-  // Get dashboard route according to user role
-  const dashboardRoutes = {
-    admin: "/admin/dashboard",
-    technician: "/technician/dashboard",
-    customer: "/dashboard",
-  };
-
-  const dashboardPath = user
-    ? dashboardRoutes[user.role]
-    : "/login";
+  const isAdmin = user?.role === "admin";
 
   const handleLogout = () => {
     sessionStorage.removeItem("fixpointUser");
@@ -51,6 +40,8 @@ function Navbar() {
       <div className="nav-links">
         <Link to="/">Home</Link>
 
+        
+
         {!isDashboard && (
           <>
             <a href="/#features">Features</a>
@@ -58,9 +49,23 @@ function Navbar() {
           </>
         )}
 
-        {user && dashboardPath !== "/login" && (
-          <Link to={dashboardPath}>
+        {user && (
+          <Link
+            to={
+              user.role === "admin"
+                ? "/admin/dashboard"
+                : user.role === "technician"
+                ? "/technician/dashboard"
+                : "/dashboard"
+            }
+          >
             Dashboard
+          </Link>
+        )}
+
+        {isAdmin && (
+          <Link to="/admin/inventory">
+            Inventory
           </Link>
         )}
       </div>

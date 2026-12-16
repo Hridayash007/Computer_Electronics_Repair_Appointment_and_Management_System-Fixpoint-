@@ -12,6 +12,8 @@ import Register from "./pages/Register";
 import Terms from "./pages/Terms";
 import Dashboard from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import TechnicianDashboard from "./pages/TechnicianDashboard";
+import Inventory from "./pages/AdminInventory";
 
 // Protect routes according to user role
 function ProtectedRoute({ allowedRole, children }) {
@@ -45,15 +47,6 @@ function ProtectedRoute({ allowedRole, children }) {
   return children;
 }
 
-// Temporary technician dashboard
-function TechnicianDashboard() {
-  return (
-    <div>
-      <h1>Technician Dashboard</h1>
-      <p>Welcome to your FixPoint technician dashboard.</p>
-    </div>
-  );
-}
 
 function App() {
   return (
@@ -64,35 +57,41 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/terms" element={<Terms />} />
 
-        {/* Customer Dashboard */}
         <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute allowedRole="customer">
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
+        path="/dashboard"
+        element={
+          <ProtectedRoute allowedRole="customer">
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
 
-        {/* Admin Dashboard */}
-        <Route
-          path="/admin/dashboard"
-          element={
-            <ProtectedRoute allowedRole="admin">
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/technician/dashboard"
+        element={
+          <ProtectedRoute allowedRole="technician">
+            <TechnicianDashboard />
+          </ProtectedRoute>
+        }
+      />
 
-        {/* Technician Dashboard */}
-        <Route
-          path="/technician/dashboard"
-          element={
-            <ProtectedRoute allowedRole="technician">
-              <TechnicianDashboard />
-            </ProtectedRoute>
-          }
-        />
+      <Route
+        path="/admin/dashboard"
+        element={
+          <ProtectedRoute allowedRole="admin">
+            <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+      path="/admin/inventory"
+      element={
+        <ProtectedRoute allowedRole="admin">
+          <Inventory />
+        </ProtectedRoute>
+      }
+    />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

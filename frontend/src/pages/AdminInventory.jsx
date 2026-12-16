@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, NavLink, Navigate } from "react-router-dom";
+import Layout from "../components/layout/Layout";
 
 const initialParts = [
   {
@@ -70,12 +71,14 @@ function Inventory() {
   }
 
   const lowStockCount = parts.filter(
-    (part) => part.stock <= part.reorderLevel
-  ).length;
+  (part) =>
+    part.stock > 0 &&
+    part.stock <= part.reorderLevel
+).length;
 
-  const outOfStockCount = parts.filter(
-    (part) => part.stock === 0
-  ).length;
+const outOfStockCount = parts.filter(
+  (part) => part.stock === 0
+).length;
 
   const openAddModal = () => {
     setSelectedPart(null);
@@ -98,6 +101,20 @@ function Inventory() {
     });
     setShowModal(true);
   };
+
+
+const handleDeletePart = (part) => {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete "${part.name}"?`
+  );
+
+  if (!confirmed) return;
+
+  setParts((current) =>
+    current.filter((item) => item.id !== part.id)
+  );
+};
+
 
   const closeModal = () => {
     setShowModal(false);
@@ -157,245 +174,232 @@ function Inventory() {
 
     closeModal();
   };
+return (
+  <Layout>
+    <main className="admin-inventory-page">
+      <div className="admin-inventory-container">
 
-  return (
-    <div className="inventory-layout">
-      <aside className="inventory-sidebar">
-        <Link to="/" className="inventory-brand">
-          FixPoint
-        </Link>
+        {/* Inventory Header */}
+        <header className="inventory-header">
+          <div>
+            <span className="admin-page-label">
+              FIXPOINT ADMINISTRATION
+            </span>
+            <h1>Inventory</h1>
+            <p>Manage spare parts and monitor stock levels.</p>
+          </div>
 
-        <span className="inventory-user-role">Admin</span>
+          <button
+            type="button"
+            className="inventory-add-button"
+            onClick={openAddModal}
+          >
+            + Add Part
+          </button>
+        </header>
 
-        <nav className="inventory-navigation">
-          <NavLink to="/admin/dashboard" end>
-            Dashboard
-          </NavLink>
+        {/* Inventory Statistics */}
+        <section className="inventory-stats">
+          <div className="inventory-stat-card">
+            <h2>{parts.length}</h2>
+            <p>Parts tracked</p>
+          </div>
 
-          <NavLink to="/admin/appointments">
-            Appointments
-          </NavLink>
+          <div className="inventory-stat-card">
+            <h2 className="inventory-warning-number">
+              {lowStockCount}
+            </h2>
+            <p>Low stock</p>
+          </div>
 
-          <NavLink to="/admin/technicians">
-            Assign technicians
-          </NavLink>
+          <div className="inventory-stat-card">
+            <h2 className="inventory-danger-number">
+              {outOfStockCount}
+            </h2>
+            <p>Out of stock</p>
+          </div>
+        </section>
 
-          <NavLink to="/admin/inventory">
-            Inventory
-          </NavLink>
-
-          <NavLink to="/admin/reports">
-            Reports
-          </NavLink>
-        </nav>
-      </aside>
-
-      <main className="inventory-main">
-        <div className="inventory-content">
-          <header className="inventory-header">
+        {/* Inventory Table */}
+        <section className="inventory-table-card">
+          <div className="inventory-section-heading">
             <div>
-              <h1>Inventory</h1>
-              <p>Spare parts and stock levels</p>
+              <h2>Spare Parts</h2>
+              <p>Overview of available inventory items</p>
             </div>
+          </div>
 
-            <button
-              type="button"
-              className="inventory-add-button"
-              onClick={openAddModal}
-            >
-              Add part
-            </button>
-          </header>
+          <div className="inventory-table-wrapper">
+            <table className="inventory-table">
+              <thead>
+                <tr>
+                  <th>Part</th>
+                  <th>Category</th>
+                  <th>In stock</th>
+                  <th>Reorder level</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
 
-          <section className="inventory-stats">
-            <div className="inventory-stat-card">
-              <h2>62</h2>
-              <p>Parts tracked</p>
-            </div>
+              <tbody>
+                {parts.map((part) => {
+                  const status = getPartStatus(part);
 
-            <div className="inventory-stat-card">
-              <h2 className="inventory-warning-number">
-                {lowStockCount}
-              </h2>
-              <p>Low stock</p>
-            </div>
-
-            <div className="inventory-stat-card">
-              <h2 className="inventory-danger-number">
-                {outOfStockCount}
-              </h2>
-              <p>Out of stock</p>
-            </div>
-          </section>
-
-          <section className="inventory-table-card">
-            <div className="inventory-table-wrapper">
-              <table className="inventory-table">
-                <thead>
-                  <tr>
-                    <th>Part</th>
-                    <th>Category</th>
-                    <th>In stock</th>
-                    <th>Reorder level</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {parts.map((part) => {
-                    const status = getPartStatus(part);
-
-                    return (
-                      <tr key={part.id}>
-                        <td>{part.name}</td>
-                        <td>{part.category}</td>
-                        <td>{part.stock}</td>
-                        <td>{part.reorderLevel}</td>
+                  return (
+                    <tr key={part.id}>
+                      <td>{part.name}</td>
+                      <td>{part.category}</td>
+                      <td>{part.stock}</td>
+                      <td>{part.reorderLevel}</td>
+                      <td>
+                        <span
+                          className={`inventory-status ${status
+                            .toLowerCase()
+                            .replaceAll(" ", "-")}`}
+                        >
+                          {status}
+                        </span>
+                      </td>
+                      
                         <td>
-                          <span
-                            className={`inventory-status ${status
-                              .toLowerCase()
-                              .replaceAll(" ", "-")}`}
-                          >
-                            {status}
-                          </span>
-                        </td>
-                        <td>
-                          <button
+                        <button
                             type="button"
                             className="inventory-action-button"
                             onClick={() => openStockModal(part)}
-                          >
-                            {status === "In stock"
-                              ? "Update stock"
-                              : "Reorder"}
-                          </button>
+                        >
+                            Update stock
+                        </button>
+
+                        <button
+                            type="button"
+                            className="inventory-delete-button"
+                            onClick={() => handleDeletePart(part)}
+                        >
+                            Delete
+                        </button>
                         </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
 
-              {parts.length === 0 && (
-                <p className="inventory-empty">
-                  No inventory parts have been added yet.
-                </p>
-              )}
-            </div>
-          </section>
-        </div>
-      </main>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
 
-      {showModal && (
-        <div
-          className="inventory-modal-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeModal();
-          }}
-        >
+            {parts.length === 0 && (
+              <p className="inventory-empty">
+                No inventory parts have been added yet.
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* Add / Update Part Modal */}
+        {showModal && (
           <div
-            className="inventory-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="inventory-modal-title"
+            className="inventory-modal-overlay"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                closeModal();
+              }
+            }}
           >
-            <div className="inventory-modal-heading">
-              <div>
-                <h2 id="inventory-modal-title">
-                  {selectedPart ? "Update stock" : "Add new part"}
-                </h2>
-                <p>
-                  {selectedPart
-                    ? "Edit the part details and stock quantity."
-                    : "Enter the details of the new spare part."}
-                </p>
-              </div>
+            <div
+              className="inventory-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="inventory-modal-title"
+            >
+              <div className="inventory-modal-heading">
+                <div>
+                  <h2 id="inventory-modal-title">
+                    {selectedPart ? "Update stock" : "Add new part"}
+                  </h2>
+                  <p>Enter the spare part information.</p>
+                </div>
 
-              <button
-                type="button"
-                className="inventory-modal-close"
-                onClick={closeModal}
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit}>
-              <label>
-                Part name
-                <input
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="e.g. 16GB DDR4 RAM"
-                  required
-                />
-              </label>
-
-              <label>
-                Category
-                <input
-                  name="category"
-                  value={formData.category}
-                  onChange={handleChange}
-                  placeholder="e.g. Memory"
-                  required
-                />
-              </label>
-
-              <div className="inventory-form-row">
-                <label>
-                  Stock quantity
-                  <input
-                    type="number"
-                    name="stock"
-                    min="0"
-                    step="1"
-                    value={formData.stock}
-                    onChange={handleChange}
-                    required
-                  />
-                </label>
-
-                <label>
-                  Reorder level
-                  <input
-                    type="number"
-                    name="reorderLevel"
-                    min="0"
-                    step="1"
-                    value={formData.reorderLevel}
-                    onChange={handleChange}
-                    required
-                  />
-                </label>
-              </div>
-
-              <div className="inventory-modal-actions">
                 <button
                   type="button"
-                  className="inventory-cancel-button"
+                  className="inventory-modal-close"
                   onClick={closeModal}
+                  aria-label="Close"
                 >
-                  Cancel
-                </button>
-
-                <button
-                  type="submit"
-                  className="inventory-add-button"
-                >
-                  {selectedPart ? "Save changes" : "Add part"}
+                  ×
                 </button>
               </div>
-            </form>
+
+              <form onSubmit={handleSubmit}>
+                <label>
+                  Part name
+                  <input
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                  />
+                </label>
+
+                <label>
+                  Category
+                  <input
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    required
+                  />
+                </label>
+
+                <div className="inventory-form-row">
+                  <label>
+                    Stock quantity
+                    <input
+                      type="number"
+                      name="stock"
+                      min="0"
+                      value={formData.stock}
+                      onChange={handleChange}
+                      required
+                    />
+                  </label>
+
+                  <label>
+                    Reorder level
+                    <input
+                      type="number"
+                      name="reorderLevel"
+                      min="0"
+                      value={formData.reorderLevel}
+                      onChange={handleChange}
+                      required
+                    />
+                  </label>
+                </div>
+
+                <div className="inventory-modal-actions">
+                  <button
+                    type="button"
+                    className="inventory-cancel-button"
+                    onClick={closeModal}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="inventory-add-button"
+                  >
+                    {selectedPart ? "Save changes" : "Add part"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
+        )}
+
+      </div>
+    </main>
+  </Layout>
+);
 }
 
 export default Inventory;
