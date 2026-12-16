@@ -21,6 +21,14 @@ export async function register(req, res) {
   const email = req.body.email.trim().toLowerCase();
   const role = req.body.role;
 
+  // Only customers and technicians can register publicly.
+  if (!["customer", "technician"].includes(role)) {
+    throw new AppError(
+      "Only customer and technician accounts can be registered",
+      403
+    );
+  }
+
   const existing = await findByEmail(email);
 
   if (existing) {
@@ -47,6 +55,7 @@ export async function login(req, res) {
   const email = req.body.email.trim().toLowerCase();
   const user = await findByEmail(email);
 
+  // Verify selected role.
   if (user && req.body.role !== user.role) {
     throw new AppError(
       "This account is not registered as the selected role",

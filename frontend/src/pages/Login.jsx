@@ -40,19 +40,32 @@ function Login() {
     setIsSubmitting(true);
 
     try {
-     const result = await loginAccount(formData);
+      const result = await loginAccount(formData);
 
-    sessionStorage.setItem(
-    "fixpointUser",
-    JSON.stringify(result.user)
-  );
+      sessionStorage.setItem(
+        "fixpointUser",
+        JSON.stringify(result.user)
+      );
 
-    navigate("/dashboard", { replace: true });
+      // Redirect according to the logged-in user's role
+      const dashboardRoutes = {
+        admin: "/admin/dashboard",
+        technician: "/technician/dashboard",
+        customer: "/dashboard",
+      };
+
+      const destination = dashboardRoutes[result.user.role];
+
+      if (!destination) {
+        throw new Error("Invalid account role.");
+      }
 
       setFormData((current) => ({
         ...current,
         password: "",
       }));
+
+      navigate(destination, { replace: true });
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -95,6 +108,7 @@ function Login() {
               {[
                 { value: "customer", label: "Customer" },
                 { value: "technician", label: "Technician" },
+                { value: "admin", label: "Admin" },
               ].map((role) => (
                 <label className="role-option" key={role.value}>
                   <input
