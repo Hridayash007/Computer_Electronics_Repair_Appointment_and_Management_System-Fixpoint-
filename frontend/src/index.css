@@ -2603,7 +2603,7 @@ body {
 }
 
 .tracking-status {
-  background: #d8f4eb;
+  background: transparent;
   color: #07866f;
   padding: 9px 15px;
   border-radius: 20px;
@@ -2719,9 +2719,9 @@ body {
 
 .tracking-detail-status {
   display: inline-block;
-  background: #d8f4eb;
+  background: transparent;
   color: #07866f;
-  padding: 6px 11px;
+  padding: 6px 0;
   border-radius: 5px;
   font-size: 11px;
   font-weight: 600;

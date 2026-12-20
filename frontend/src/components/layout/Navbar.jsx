@@ -103,7 +103,7 @@ function Navbar() {
               Book a Repair
             </Link>
 
-            <Link to="/my-repairs">
+            <Link to="/repair-tracking">
               My Repairs
             </Link>
 

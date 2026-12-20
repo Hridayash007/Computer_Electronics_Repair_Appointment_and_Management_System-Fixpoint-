@@ -15,6 +15,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import TechnicianDashboard from "./pages/TechnicianDashboard";
 import Inventory from "./pages/AdminInventory";
 import BookRepair from "./pages/BookRepair";
+import RepairTracking from "./pages/RepairTracking";
 
 // Protect routes according to user role
 function ProtectedRoute({ allowedRole, children }) {
@@ -94,7 +95,21 @@ function App() {
       }
     />
 
-    <Route path="/book-repair" element={<BookRepair />} />
+    <Route path="/book-repair" element={
+      <ProtectedRoute allowedRole="customer">
+      <BookRepair />
+      </ProtectedRoute>
+      } 
+      />
+
+    <Route
+  path="/repair-tracking"
+  element={
+    <ProtectedRoute allowedRole="customer">
+      <RepairTracking />
+    </ProtectedRoute>
+  }
+/>
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
