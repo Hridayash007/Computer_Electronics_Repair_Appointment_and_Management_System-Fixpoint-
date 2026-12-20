@@ -1,10 +1,9 @@
 
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 function Navbar() {
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [user, setUser] = useState(() => {
     try {
@@ -14,20 +13,18 @@ function Navbar() {
     }
   });
 
-  const isDashboard = [
-    "/dashboard",
-    "/admin/dashboard",
-    "/admin/inventory",
-    "/technician/dashboard",
-  ].includes(location.pathname);
-
-  const isAdmin = user?.role === "admin";
-
   const handleLogout = () => {
     sessionStorage.removeItem("fixpointUser");
     setUser(null);
     navigate("/", { replace: true });
   };
+
+  const dashboardPath =
+    user?.role === "admin"
+      ? "/admin/dashboard"
+      : user?.role === "technician"
+      ? "/technician/dashboard"
+      : "/dashboard";
 
   return (
     <nav className="home-navbar">
@@ -40,33 +37,84 @@ function Navbar() {
       <div className="nav-links">
         <Link to="/">Home</Link>
 
-        
-
-        {!isDashboard && (
+        {/* Logged-out navigation */}
+        {!user && (
           <>
             <a href="/#features">Features</a>
             <Link to="/terms">Terms & Conditions</Link>
           </>
         )}
 
+        {/* Dashboard for all logged-in users */}
         {user && (
-          <Link
-            to={
-              user.role === "admin"
-                ? "/admin/dashboard"
-                : user.role === "technician"
-                ? "/technician/dashboard"
-                : "/dashboard"
-            }
-          >
+          <Link to={dashboardPath}>
             Dashboard
           </Link>
         )}
 
-        {isAdmin && (
-          <Link to="/admin/inventory">
-            Inventory
-          </Link>
+        {/* =========================
+            ADMIN NAVIGATION
+        ========================= */}
+        {user?.role === "admin" && (
+          <>
+            <Link to="/admin/appointments">
+              Appointments
+            </Link>
+
+            <Link to="/admin/technicians">
+              Assign Technicians
+            </Link>
+
+            <Link to="/admin/inventory">
+              Inventory
+            </Link>
+
+            <Link to="/admin/reports">
+              Reports
+            </Link>
+          </>
+        )}
+
+        {/* =========================
+            TECHNICIAN NAVIGATION
+        ========================= */}
+        {user?.role === "technician" && (
+          <>
+            <Link to="/technician/jobs">
+              My Jobs
+            </Link>
+
+            <Link to="/technician/parts-used">
+              Parts Used
+            </Link>
+
+            <Link to="/technician/profile">
+              Profile
+            </Link>
+          </>
+        )}
+
+        {/* =========================
+            CUSTOMER NAVIGATION
+        ========================= */}
+        {user?.role === "customer" && (
+          <>
+            <Link to="/book-repair">
+              Book a Repair
+            </Link>
+
+            <Link to="/my-repairs">
+              My Repairs
+            </Link>
+
+            <Link to="/feedback">
+              Feedback
+            </Link>
+
+            <Link to="/profile">
+              Profile
+            </Link>
+          </>
         )}
       </div>
 
