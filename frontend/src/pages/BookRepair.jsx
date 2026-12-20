@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import "./BookRepair.css";
+import Navbar from "../components/layout/Navbar";
 
 function BookRepair() {
   const [selectedTime, setSelectedTime] = useState("14:00");
@@ -16,128 +16,148 @@ function BookRepair() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Static demo: Appointment form submitted!");
+    alert("Appointment form submitted successfully!");
   };
 
   return (
-    <div className="booking-page">
+    <>
+      <Navbar />
 
-      {/* Sidebar */}
-      <aside className="booking-sidebar">
-        <div className="booking-logo">
-          <h2>FixPoint</h2>
-          <span>Customer</span>
-        </div>
+      <main className="book-repair-page">
+        <div className="book-repair-container">
 
-        <nav className="booking-navigation">
-          <a href="/book-repair" className="active">
-            Book a repair
-          </a>
-
-          <a href="/my-repairs">My repairs</a>
-          <a href="/feedback">Feedback</a>
-          <a href="/profile">Profile</a>
-        </nav>
-      </aside>
-
-      {/* Main Content */}
-      <main className="booking-main">
-
-        <div className="booking-heading">
-          <h1>Book a repair appointment</h1>
-          <p>Tell us about the device and pick a time.</p>
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="booking-content">
-
-            {/* Device Information */}
-            <section className="booking-card">
-              <h2>Device and problem</h2>
-
-              <div className="booking-field">
-                <label htmlFor="deviceType">Device type</label>
-                <select id="deviceType" required>
-                  <option value="">Select device</option>
-                  <option>Laptop</option>
-                  <option>Desktop Computer</option>
-                  <option>Monitor</option>
-                  <option>Keyboard</option>
-                  <option>Other Electronics</option>
-                </select>
-              </div>
-
-              <div className="booking-field">
-                <label htmlFor="brandModel">Brand and model</label>
-                <input
-                  type="text"
-                  id="brandModel"
-                  placeholder="e.g. Dell XPS 13 9310"
-                  required
-                />
-              </div>
-
-              <div className="booking-field">
-                <label htmlFor="problem">What is wrong?</label>
-                <textarea
-                  id="problem"
-                  placeholder="Describe the problem and when it started"
-                  rows="4"
-                  required
-                />
-              </div>
-
-              <label className="booking-upload">
-                <input type="file" accept="image/*,.pdf" multiple />
-                <span>
-                  Upload device photos or warranty receipt
-                </span>
-              </label>
-            </section>
-
-            {/* Date and Time */}
-            <section className="booking-card">
-              <h2>Pick a date and time</h2>
-
-              <div className="booking-field">
-                <label htmlFor="preferredDate">Preferred date</label>
-                <input
-                  type="date"
-                  id="preferredDate"
-                  defaultValue="2026-10-08"
-                  required
-                />
-              </div>
-
-              <div className="booking-field">
-                <label>Available time</label>
-
-                <div className="booking-time-slots">
-                  {timeSlots.map((time) => (
-                    <button
-                      key={time}
-                      type="button"
-                      className={`booking-time ${
-                        selectedTime === time ? "selected" : ""
-                      } ${time === "12:00" ? "unavailable" : ""}`}
-                      disabled={time === "12:00"}
-                      onClick={() => setSelectedTime(time)}
-                    >
-                      {time}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button type="submit" className="booking-submit">
-                Book appointment
-              </button>
-            </section>
-
+          {/* Page Heading */}
+          <div className="book-repair-header">
+            <div>
+              <h1>Book a Repair Appointment</h1>
+              <p>
+                Tell us about your device and choose your preferred
+                appointment date and time.
+              </p>
+            </div>
           </div>
-        </form>
+
+          <form onSubmit={handleSubmit}>
+            <div className="book-repair-grid">
+
+              {/* Device Information */}
+              <section className="book-repair-card">
+                <h2>Device Information</h2>
+                <p className="book-repair-subtitle">
+                  Provide details about the device that needs repair.
+                </p>
+
+                <div className="book-repair-field">
+                  <label htmlFor="deviceType">Device Type</label>
+                  <select id="deviceType" required defaultValue="">
+                    <option value="" disabled>
+                      Select device type
+                    </option>
+                    <option>Laptop</option>
+                    <option>Desktop Computer</option>
+                    <option>Monitor</option>
+                    <option>Keyboard</option>
+                    <option>Other Electronics</option>
+                  </select>
+                </div>
+
+                <div className="book-repair-field">
+                  <label htmlFor="brandModel">Brand and Model</label>
+                  <input
+                    id="brandModel"
+                    type="text"
+                    placeholder="e.g. Dell XPS 13"
+                    required
+                  />
+                </div>
+
+                <div className="book-repair-field">
+                  <label htmlFor="problem">Problem Description</label>
+                  <textarea
+                    id="problem"
+                    rows="5"
+                    placeholder="Describe the problem with your device..."
+                    required
+                  />
+                </div>
+
+                <div className="book-repair-field">
+                  <label htmlFor="repairFiles">
+                    Device Photos / Warranty Receipt
+                  </label>
+                  <input
+                    id="repairFiles"
+                    type="file"
+                    accept="image/*,.pdf"
+                    multiple
+                  />
+                  <small>
+                    You can upload device photos or a warranty receipt.
+                  </small>
+                </div>
+              </section>
+
+              {/* Appointment Details */}
+              <section className="book-repair-card">
+                <h2>Appointment Details</h2>
+                <p className="book-repair-subtitle">
+                  Choose your preferred repair appointment.
+                </p>
+
+                <div className="book-repair-field">
+                  <label htmlFor="preferredDate">
+                    Preferred Date
+                  </label>
+                  <input
+                    type="date"
+                    id="preferredDate"
+                    min={new Date().toISOString().split("T")[0]}
+                    required
+                  />
+                </div>
+
+                <div className="book-repair-field">
+                  <label>Available Time Slots</label>
+
+                  <div className="book-repair-time-slots">
+                    {timeSlots.map((time) => (
+                      <button
+                        key={time}
+                        type="button"
+                        className={
+                          selectedTime === time
+                            ? "book-repair-time selected"
+                            : "book-repair-time"
+                        }
+                        onClick={() => setSelectedTime(time)}
+                      >
+                        {time}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="book-repair-note">
+                  <strong>Note:</strong>
+                  <p>
+                    Your appointment will be subject to confirmation
+                    by the FixPoint team.
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  className="book-repair-submit"
+                >
+                  Book Appointment
+                </button>
+              </section>
+
+            </div>
+          </form>
+        </div>
       </main>
-    </div>
+    </>
   );
 }
 
