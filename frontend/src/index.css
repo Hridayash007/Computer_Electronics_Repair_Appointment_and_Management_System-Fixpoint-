@@ -2358,3 +2358,305 @@ body {
     padding: 18px;
   }
 }
+
+
+/* ================================
+   BOOK REPAIR PAGE
+================================ */
+
+.booking-page {
+  display: flex;
+  min-height: 100vh;
+  background: #eef3f6;
+  font-family: Arial, sans-serif;
+  color: #14213f;
+}
+
+/* ================================
+   SIDEBAR
+================================ */
+
+.booking-sidebar {
+  width: 158px;
+  min-width: 158px;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: #14213f;
+  padding: 14px 16px;
+}
+
+.booking-logo h2 {
+  color: white;
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
+.booking-logo span {
+  color: #aab6c9;
+  font-size: 10px;
+}
+
+.booking-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 27px;
+}
+
+.booking-navigation a {
+  text-decoration: none;
+  color: #e0e6f0;
+  font-size: 11px;
+  padding: 9px 8px;
+  border-radius: 7px;
+  transition: 0.2s ease;
+}
+
+.booking-navigation a:hover {
+  background: #223453;
+}
+
+.booking-navigation a.active {
+  background: #109f8c;
+  color: white;
+  font-weight: 600;
+}
+
+/* ================================
+   MAIN CONTENT
+================================ */
+
+.booking-main {
+  flex: 1;
+  min-width: 0;
+  padding: 19px 21px 40px;
+}
+
+.booking-heading {
+  margin-bottom: 12px;
+}
+
+.booking-heading h1 {
+  color: #14213f;
+  font-size: 19px;
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.booking-heading p {
+  color: #7d8795;
+  font-size: 11px;
+  margin: 0;
+}
+
+/* ================================
+   CONTENT GRID
+================================ */
+
+.booking-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 13px;
+  max-width: 1000px;
+  align-items: start;
+}
+
+/* ================================
+   CARDS
+================================ */
+
+.booking-card {
+  background: white;
+  border: 1px solid #e2e8ed;
+  border-radius: 12px;
+  padding: 14px;
+  box-sizing: border-box;
+}
+
+.booking-card h2 {
+  color: #14213f;
+  font-size: 12px;
+  margin: 0 0 11px;
+  font-weight: 700;
+}
+
+/* ================================
+   FORM FIELDS
+================================ */
+
+.booking-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 11px;
+}
+
+.booking-field label {
+  color: #344158;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.booking-field input,
+.booking-field select,
+.booking-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e1e6eb;
+  border-radius: 7px;
+  padding: 9px;
+  background: #f3f6f8;
+  color: #344158;
+  font-size: 11px;
+  outline: none;
+  font-family: inherit;
+}
+
+.booking-field input:focus,
+.booking-field select:focus,
+.booking-field textarea:focus {
+  border-color: #109f8c;
+  background: white;
+}
+
+.booking-field textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.booking-field input::placeholder,
+.booking-field textarea::placeholder {
+  color: #9aa4b0;
+}
+
+/* ================================
+   FILE UPLOAD
+================================ */
+
+.booking-upload {
+  width: 100%;
+  min-height: 39px;
+  box-sizing: border-box;
+  border: 1px dashed #dce3e9;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  cursor: pointer;
+  color: #2860a8;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  transition: 0.2s ease;
+}
+
+.booking-upload:hover {
+  background: #f5f9ff;
+  border-color: #2860a8;
+}
+
+.booking-upload input {
+  display: none;
+}
+
+/* ================================
+   TIME SLOTS
+================================ */
+
+.booking-time-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.booking-time {
+  padding: 6px 9px;
+  background: white;
+  border: 1px solid #e0e5eb;
+  border-radius: 6px;
+  color: #14213f;
+  font-size: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.booking-time:hover:not(:disabled) {
+  border-color: #109f8c;
+}
+
+.booking-time.selected {
+  background: #14213f;
+  color: white;
+  border-color: #14213f;
+}
+
+.booking-time.unavailable,
+.booking-time:disabled {
+  background: #edf0f3;
+  color: #a3abb5;
+  cursor: not-allowed;
+}
+
+/* ================================
+   SUBMIT BUTTON
+================================ */
+
+.booking-submit {
+  width: 100%;
+  border: none;
+  border-radius: 7px;
+  background: #109f8c;
+  color: white;
+  padding: 9px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.booking-submit:hover {
+  background: #0b8879;
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 750px) {
+  .booking-content {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-main {
+    padding: 20px 15px;
+  }
+}
+
+@media (max-width: 500px) {
+  .booking-page {
+    flex-direction: column;
+  }
+
+  .booking-sidebar {
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+    padding: 12px 15px;
+  }
+
+  .booking-navigation {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    gap: 4px;
+  }
+
+  .booking-navigation a {
+    font-size: 10px;
+  }
+
+  .booking-heading h1 {
+    font-size: 18px;
+  }
+}
