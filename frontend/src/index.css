@@ -2965,22 +2965,22 @@ body {
 }
 
 .appointment-status.confirmed {
-  background: #e0f4ec;
+  background: transparent;
   color: #07866f;
 }
 
 .appointment-status.pending {
-  background: #fff2d9;
+  background: transparent;
   color: #b47a17;
 }
 
 .appointment-status.completed {
-  background: #e7edff;
+  background: transparent;
   color: #4564ad;
 }
 
 .appointment-status.in-repair {
-  background: #e8edff;
+  background: transparent;
   color: #4564ad;
 }
 
