@@ -19,6 +19,7 @@ import RepairTracking from "./pages/RepairTracking";
 import AdminAppointments from "./pages/AdminAppointments";
 import AssignTechnicians from "./pages/AssignTechnicians";
 import MyJobs from "./pages/MyJobs";
+import Profile from "./pages/Profile";
 
 // Protect routes according to user role
 function ProtectedRoute({ allowedRole, children }) {
@@ -137,6 +138,36 @@ function App() {
   element={
     <ProtectedRoute allowedRole="technician">
       <MyJobs />
+    </ProtectedRoute>
+  }
+/>
+
+{/* Admin Profile */}
+<Route
+  path="/admin/profile"
+  element={
+    <ProtectedRoute allowedRole="admin">
+      <Profile />
+    </ProtectedRoute>
+  }
+/>
+
+{/* Technician Profile */}
+<Route
+  path="/technician/profile"
+  element={
+    <ProtectedRoute allowedRole="technician">
+      <Profile />
+    </ProtectedRoute>
+  }
+/>
+
+{/* Customer Profile */}
+<Route
+  path="/profile"
+  element={
+    <ProtectedRoute allowedRole="customer">
+      <Profile />
     </ProtectedRoute>
   }
 />
