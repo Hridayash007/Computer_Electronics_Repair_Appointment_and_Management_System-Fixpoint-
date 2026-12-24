@@ -10,6 +10,7 @@ import { errorHandler } from "./src/middleware/errorHandler.js";
 import { initDb } from "./src/config/initDb.js";
 import authRoutes from "./src/routes/authRoutes.js";
 import inventoryRoutes from "./src/routes/inventoryRoutes.js";
+import appointmentRoutes from "./src/routes/appointmentRoutes.js";
 
 const app = express();
 
@@ -52,6 +53,8 @@ app.get("/api/about", (req, res) => {
 app.use("/api/auth", authRoutes);
 
 app.use("/api/inventory", inventoryRoutes);
+
+app.use("/api/appointments", appointmentRoutes);
 
 // Error handling
 app.use(notFound);
