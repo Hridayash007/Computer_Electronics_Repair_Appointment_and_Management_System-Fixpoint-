@@ -20,6 +20,9 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(logger);
 
+// Serve uploaded files
+app.use("/uploads", express.static("uploads"));
+
 // Home route
 app.get("/", (req, res) => {
     res.json({

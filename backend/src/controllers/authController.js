@@ -8,8 +8,11 @@ import {
   cookieOptions,
   clearCookieOptions,
 } from "../utils/token.js";
-import { createUser, findByEmail } from "../models/userModel.js";
-
+import {
+  createUser,
+  findByEmail,
+  updateProfilePicture,
+} from "../models/userModel.js";
 export async function register(req, res) {
   const error = validateRegister(req.body);
 
@@ -92,5 +95,27 @@ export function logout(req, res) {
 
   res.json({
     message: "Logged out successfully",
+  });
+}
+
+export async function updateAvatar(req, res) {
+  if (!req.file) {
+    throw new AppError("Please select a profile picture", 400);
+  }
+
+  const profilePicture = `/uploads/avatars/${req.file.filename}`;
+
+  const user = await updateProfilePicture(
+    req.user.id,
+    profilePicture
+  );
+
+  if (!user) {
+    throw new AppError("User not found", 404);
+  }
+
+  res.json({
+    message: "Profile picture updated successfully",
+    user,
   });
 }

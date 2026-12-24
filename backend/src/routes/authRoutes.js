@@ -2,10 +2,12 @@ import { Router } from "express";
 import {
   register,
   login,
-  logout
+  logout,
+  updateAvatar,
 } from "../controllers/authController.js";
 
 import { requireAuth } from "../middleware/authMiddleware.js";
+import { uploadAvatar } from "../middleware/uploadMiddleware.js";
 
 const router = Router();
 
@@ -19,5 +21,12 @@ router.get("/me", requireAuth, (req, res) => {
     user: req.user
   });
 });
+
+router.patch(
+  "/profile-picture",
+  requireAuth,
+  uploadAvatar,
+  updateAvatar
+);
 
 export default router;
