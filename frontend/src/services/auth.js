@@ -37,3 +37,31 @@ export function loginAccount({ email, password, role }) {
     body: JSON.stringify({ email, password, role }),
   });
 }
+
+
+export async function updateProfilePicture(file) {
+  const formData = new FormData();
+  formData.append("avatar", file);
+
+  let response;
+
+  try {
+    response = await fetch(`${API_BASE_URL}/auth/profile-picture`, {
+      method: "PATCH",
+      credentials: "include",
+      body: formData,
+    });
+  } catch {
+    throw new Error(
+      "Unable to reach FixPoint. Check that the server is running."
+    );
+  }
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || "Profile picture upload failed.");
+  }
+
+  return data;
+}
