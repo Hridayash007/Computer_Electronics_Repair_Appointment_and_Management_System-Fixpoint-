@@ -173,3 +173,9 @@ backend/.env
 # Postman local files
 .postman/
 postman/
+
+# User-uploaded profile pictures
+/backend/uploads/*
+!/backend/uploads/profiles/
+/backend/uploads/profiles/*
+!/backend/uploads/profiles/.gitkeep
