@@ -81,12 +81,13 @@ export async function login(req, res) {
   res.json({
     message: "Logged in successfully",
     user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      created_at: user.created_at,
-    },
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  role: user.role,
+  profile_picture: user.profile_picture,
+  created_at: user.created_at,
+},
   });
 }
 
