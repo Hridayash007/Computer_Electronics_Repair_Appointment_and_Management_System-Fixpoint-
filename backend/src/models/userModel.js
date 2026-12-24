@@ -83,3 +83,15 @@ export async function createUser(
 
   return result.rows[0];
 }
+
+export async function updateProfilePicture(userId, profilePicture) {
+  const result = await pool.query(
+    `UPDATE users
+     SET profile_picture = $1
+     WHERE id = $2
+     RETURNING ${PUBLIC_COLUMNS}`,
+    [profilePicture, userId]
+  );
+
+  return result.rows[0];
+}
