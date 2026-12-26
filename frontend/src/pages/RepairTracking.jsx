@@ -67,6 +67,7 @@ function formatTime(time) {
 
   const [hours, minutes] = time.split(":");
   const date = new Date();
+
   date.setHours(Number(hours), Number(minutes), 0, 0);
 
   return date.toLocaleTimeString("en-NP", {
@@ -77,6 +78,7 @@ function formatTime(time) {
 
 function RepairTracking() {
   const [appointments, setAppointments] = useState([]);
+  const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -95,7 +97,7 @@ function RepairTracking() {
         }
       } catch (err) {
         if (active) {
-          setError(err.message || "Unable to load your appointments.");
+          setError(err.message || "Unable to load appointments.");
         }
       } finally {
         if (active) {
@@ -124,16 +126,33 @@ function RepairTracking() {
 
           <div className="tracking-header">
             <div>
-              <h1>Repair Status Tracking</h1>
+              <h1>
+                {selectedAppointment
+                  ? "Repair Details"
+                  : "My Repair Appointments"}
+              </h1>
+
               <p>
-                View your repair appointments and track their progress.
+                {selectedAppointment
+                  ? `Ticket FP-${selectedAppointment.id}`
+                  : "View and track all your repair appointments."}
               </p>
             </div>
+
+            {selectedAppointment && (
+              <button
+                type="button"
+                className="tracking-back-button"
+                onClick={() => setSelectedAppointment(null)}
+              >
+                ← Back to Appointments
+              </button>
+            )}
           </div>
 
           {loading && (
             <div className="tracking-card">
-              <p>Loading your repair appointments...</p>
+              <p>Loading your appointments...</p>
             </div>
           )}
 
@@ -143,142 +162,208 @@ function RepairTracking() {
             </div>
           )}
 
-          {!loading && !error && appointments.length === 0 && (
-            <div className="tracking-card">
-              <h2>No appointments found</h2>
-              <p>
-                You have not booked any repair appointments yet.
-              </p>
+          {!loading && !error && !selectedAppointment &&
+            appointments.length === 0 && (
+              <div className="tracking-card">
+                <h2>No appointments found</h2>
+                <p>You have not booked any repair appointments yet.</p>
+              </div>
+            )}
+
+          {/* Compact Appointment Cards */}
+          {!loading && !error && !selectedAppointment &&
+            appointments.length > 0 && (
+              <div className="tracking-appointments-grid">
+                {appointments.map((repair) => (
+                  <button
+                    type="button"
+                    className="tracking-appointment-card"
+                    key={repair.id}
+                    onClick={() => setSelectedAppointment(repair)}
+                  >
+                    <div className="tracking-card-top">
+                      <div>
+                        <span className="tracking-ticket-label">
+                          TICKET ID
+                        </span>
+                        <h2>FP-{repair.id}</h2>
+                      </div>
+
+                      <span
+                        className={`tracking-badge ${repair.status}`}
+                      >
+                        {statusLabels[repair.status] || repair.status}
+                      </span>
+                    </div>
+
+                    <div className="tracking-card-device">
+                      <div className="tracking-device-icon">
+                        <span>⌘</span>
+                      </div>
+
+                      <div>
+                        <h3>{repair.brand_model}</h3>
+                        <p>{repair.device_type}</p>
+                      </div>
+                    </div>
+
+                    <div className="tracking-card-info">
+                      <div>
+                        <span>Appointment Date</span>
+                        <strong>
+                          {formatDate(repair.preferred_date)}
+                        </strong>
+                      </div>
+
+                      <div>
+                        <span>Appointment Time</span>
+                        <strong>
+                          {formatTime(repair.preferred_time)}
+                        </strong>
+                      </div>
+                    </div>
+
+                    <div className="tracking-card-footer">
+                      <span>View Repair Details</span>
+                      <span>→</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+          {/* Selected Appointment Details */}
+          {!loading && !error && selectedAppointment && (
+            <div className="tracking-grid">
+
+              <section className="tracking-card">
+                <h2>Repair Progress</h2>
+
+                {selectedAppointment.status === "cancelled" ? (
+                  <div className="tracking-detail-status">
+                    This appointment has been cancelled.
+                  </div>
+                ) : (
+                  <div className="tracking-timeline">
+                    {repairSteps.map((step, index) => {
+                      const currentIndex = repairSteps.findIndex(
+                        (item) =>
+                          item.status === selectedAppointment.status
+                      );
+
+                      const completed = index < currentIndex;
+                      const current = index === currentIndex;
+
+                      return (
+                        <div
+                          className={`tracking-step ${
+                            completed
+                              ? "completed"
+                              : current
+                              ? "current"
+                              : "pending"
+                          }`}
+                          key={step.status}
+                        >
+                          <div className="tracking-step-marker">
+                            {completed ||
+                            (current &&
+                              selectedAppointment.status === "completed")
+                              ? "✓"
+                              : ""}
+                          </div>
+
+                          <div className="tracking-step-content">
+                            <h3>{step.title}</h3>
+
+                            <span>
+                              {completed || current
+                                ? statusLabels[step.status]
+                                : "Waiting"}
+                            </span>
+
+                            <p>{step.description}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              <section className="tracking-card tracking-details">
+                <h2>Repair Details</h2>
+
+                <div className="tracking-detail-status">
+                  {statusLabels[selectedAppointment.status] ||
+                    selectedAppointment.status}
+                </div>
+
+                <div className="tracking-detail-row">
+                  <span>Ticket ID</span>
+                  <strong>FP-{selectedAppointment.id}</strong>
+                </div>
+
+                <div className="tracking-detail-row">
+                  <span>Device</span>
+                  <strong>{selectedAppointment.device_type}</strong>
+                </div>
+
+                <div className="tracking-detail-row">
+                  <span>Brand and Model</span>
+                  <strong>{selectedAppointment.brand_model}</strong>
+                </div>
+
+                <div className="tracking-detail-row">
+                  <span>Problem</span>
+                  <strong>
+                    {selectedAppointment.problem_description}
+                  </strong>
+                </div>
+
+                <div className="tracking-detail-row">
+                  <span>Technician</span>
+                  <strong>
+                    {selectedAppointment.technician_id
+                      ? `Technician #${selectedAppointment.technician_id}`
+                      : "Not assigned yet"}
+                  </strong>
+                </div>
+
+                <div className="tracking-detail-row">
+                  <span>Appointment Date</span>
+                  <strong>
+                    {formatDate(selectedAppointment.preferred_date)}
+                  </strong>
+                </div>
+
+                <div className="tracking-detail-row">
+                  <span>Appointment Time</span>
+                  <strong>
+                    {formatTime(selectedAppointment.preferred_time)}
+                  </strong>
+                </div>
+
+                <div className="tracking-detail-row">
+                  <span>Booked On</span>
+                  <strong>
+                    {formatDate(selectedAppointment.created_at)}
+                  </strong>
+                </div>
+
+                {selectedAppointment.status === "completed" && (
+                  <button
+                    type="button"
+                    className="tracking-feedback-button"
+                    onClick={handleFeedback}
+                  >
+                    Leave Feedback
+                  </button>
+                )}
+              </section>
+
             </div>
           )}
-
-          {!loading && !error && appointments.map((repair) => {
-            const currentIndex = repairSteps.findIndex(
-              (step) => step.status === repair.status
-            );
-
-            const cancelled = repair.status === "cancelled";
-
-            return (
-              <div className="tracking-grid" key={repair.id}>
-
-                {/* Progress Card */}
-                <section className="tracking-card">
-                  <h2>Progress</h2>
-
-                  {cancelled ? (
-                    <div className="tracking-detail-status">
-                      This appointment has been cancelled.
-                    </div>
-                  ) : (
-                    <div className="tracking-timeline">
-                      {repairSteps.map((step, index) => {
-                        const completed = index < currentIndex;
-                        const current = index === currentIndex;
-
-                        return (
-                          <div
-                            className={`tracking-step ${
-                              completed
-                                ? "completed"
-                                : current
-                                ? "current"
-                                : "pending"
-                            }`}
-                            key={step.status}
-                          >
-                            <div className="tracking-step-marker">
-                              {completed || (
-                                current && repair.status === "completed"
-                              )
-                                ? "✓"
-                                : ""}
-                            </div>
-
-                            <div className="tracking-step-content">
-                              <h3>{step.title}</h3>
-
-                              <span>
-                                {completed || current
-                                  ? statusLabels[step.status]
-                                  : "Waiting"}
-                              </span>
-
-                              <p>{step.description}</p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </section>
-
-                {/* Repair Details Card */}
-                <section className="tracking-card tracking-details">
-                  <h2>Repair Details</h2>
-
-                  <div className="tracking-detail-status">
-                    {statusLabels[repair.status] || repair.status}
-                  </div>
-
-                  <div className="tracking-detail-row">
-                    <span>Ticket ID</span>
-                    <strong>FP-{repair.id}</strong>
-                  </div>
-
-                  <div className="tracking-detail-row">
-                    <span>Device</span>
-                    <strong>{repair.device_type}</strong>
-                  </div>
-
-                  <div className="tracking-detail-row">
-                    <span>Brand and Model</span>
-                    <strong>{repair.brand_model}</strong>
-                  </div>
-
-                  <div className="tracking-detail-row">
-                    <span>Problem</span>
-                    <strong>{repair.problem_description}</strong>
-                  </div>
-
-                  <div className="tracking-detail-row">
-                    <span>Technician</span>
-                    <strong>
-                      {repair.technician_id
-                        ? `Technician #${repair.technician_id}`
-                        : "Not assigned yet"}
-                    </strong>
-                  </div>
-
-                  <div className="tracking-detail-row">
-                    <span>Appointment Date</span>
-                    <strong>{formatDate(repair.preferred_date)}</strong>
-                  </div>
-
-                  <div className="tracking-detail-row">
-                    <span>Appointment Time</span>
-                    <strong>{formatTime(repair.preferred_time)}</strong>
-                  </div>
-
-                  <div className="tracking-detail-row">
-                    <span>Booked On</span>
-                    <strong>{formatDate(repair.created_at)}</strong>
-                  </div>
-
-                  {repair.status === "completed" && (
-                    <button
-                      type="button"
-                      className="tracking-feedback-button"
-                      onClick={handleFeedback}
-                    >
-                      Leave Feedback
-                    </button>
-                  )}
-                </section>
-
-              </div>
-            );
-          })}
 
         </div>
       </main>
