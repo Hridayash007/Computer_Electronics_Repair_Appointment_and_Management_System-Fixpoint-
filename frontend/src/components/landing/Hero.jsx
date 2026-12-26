@@ -13,10 +13,7 @@ function Hero() {
 
   return (
     <section className="hero-section" id="home">
-
-      {/* Hero Content */}
       <div className="hero-content">
-
         <span className="hero-tag">
           COMPUTER & ELECTRONICS REPAIR MANAGEMENT
         </span>
@@ -27,12 +24,11 @@ function Hero() {
         </h1>
 
         <p>
-          Book repair appointments, track your device repair
-          progress, and stay updated throughout the entire
-          repair process with FixPoint.
+          From booking your repair to following its progress,
+          FixPoint brings your computer and electronics repair
+          experience together in one convenient place.
         </p>
 
-        {/* Conditional Hero Buttons */}
         <div className="hero-buttons">
           {user ? (
             <>
@@ -41,7 +37,7 @@ function Hero() {
               </Link>
 
               <a href="/#features" className="secondary-btn">
-                Explore Features
+                Explore Services
               </a>
             </>
           ) : (
@@ -58,53 +54,17 @@ function Hero() {
         </div>
 
         <div className="hero-note">
+          <span className="hero-note-line"></span>
           Simple booking. Transparent tracking. Better service.
         </div>
-
       </div>
 
-      {/* Hero Information Card */}
       <div className="hero-visual">
-
-        <div className="repair-card">
-
-          <div className="repair-card-header">
-
-            <div>
-              <span className="card-label">
-                FIXPOINT SERVICE
-              </span>
-
-              <h3>Repair Management</h3>
-            </div>
-
-            <span className="status-badge">
-              Organised
-            </span>
-
-          </div>
-
-          <div className="repair-icon">
-            <span>🔧</span>
-          </div>
-
-          <h3>Everything in one place</h3>
-
-          <p>
-            Manage appointments, repair updates and spare
-            parts through one convenient platform.
-          </p>
-
-          <div className="repair-card-footer">
-            <span>Appointments</span>
-            <span>Repair Tracking</span>
-            <span>Inventory</span>
-          </div>
-
-        </div>
-
-      </div>
-
+        <img
+  src="/gallery/repair-workshop.png"
+  alt="Technician repairing a laptop at the FixPoint workshop"
+  className="hero-image"
+/> </div>
     </section>
   );
 }
