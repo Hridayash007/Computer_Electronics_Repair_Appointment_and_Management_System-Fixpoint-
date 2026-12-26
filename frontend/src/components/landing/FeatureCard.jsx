@@ -1,17 +1,22 @@
 
-function FeatureCard({ icon, title, description }) {
+function FeatureCard({ number, category, title, description }) {
   return (
-    <div className="feature-card">
-
-      <div className="feature-icon">
-        {icon}
+    <article className="feature-card">
+      <div className="feature-card-top">
+        <span className="feature-number">{number}</span>
+        <span className="feature-category">{category}</span>
       </div>
 
-      <h3>{title}</h3>
+      <div className="feature-card-content">
+        <h3>{title}</h3>
+        <p>{description}</p>
+      </div>
 
-      <p>{description}</p>
-
-    </div>
+      <div className="feature-card-bottom">
+        <span>FIXPOINT SERVICE</span>
+        <span className="feature-card-line"></span>
+      </div>
+    </article>
   );
 }
 

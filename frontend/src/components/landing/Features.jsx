@@ -4,49 +4,52 @@ import FeatureCard from "./FeatureCard";
 function Features() {
   const features = [
     {
-      icon: "📅",
+      number: "01",
+      category: "BOOKING",
       title: "Easy Appointments",
       description:
-        "Book repair appointments and let the repair team manage your service requests.",
+        "Choose your device, explain the issue and request a repair appointment without unnecessary steps.",
     },
     {
-      icon: "🔍",
+      number: "02",
+      category: "TRANSPARENCY",
       title: "Repair Tracking",
       description:
-        "Follow your device repair progress and stay informed about repair updates.",
+        "Keep track of your repair status and follow updates as your device moves through the service process.",
     },
     {
-      icon: "⚙️",
+      number: "03",
+      category: "MANAGEMENT",
       title: "Parts Management",
       description:
-        "Help the repair team manage spare parts and monitor inventory availability.",
+        "Help technicians and administrators manage spare parts and keep inventory information organised.",
     },
   ];
 
   return (
     <section className="features-section" id="features">
-
       <div className="section-heading">
-        <span>WHAT WE OFFER</span>
+        <span>BUILT AROUND YOUR REPAIR NEEDS</span>
 
-        <h2>Everything You Need</h2>
+        <h2>One Platform. Complete Repair Management.</h2>
 
         <p>
-          A simpler way to manage computer and electronics repairs.
+          The essential tools for organising computer and
+          electronics repair services.
         </p>
       </div>
 
       <div className="features-grid">
-        {features.map((feature, index) => (
+        {features.map((feature) => (
           <FeatureCard
-            key={index}
-            icon={feature.icon}
+            key={feature.number}
+            number={feature.number}
+            category={feature.category}
             title={feature.title}
             description={feature.description}
           />
         ))}
       </div>
-
     </section>
   );
 }
