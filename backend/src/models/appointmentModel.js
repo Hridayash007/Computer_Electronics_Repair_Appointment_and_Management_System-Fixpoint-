@@ -39,50 +39,168 @@ export async function createAppointmentsTable() {
   `);
 }
 
-// Create a new appointment
-export async function createAppointment(appointment) {
-  const {
-    customer_id,
-    device_type,
-    brand_model,
-    problem_description,
-    preferred_date,
-    preferred_time,
-  } = appointment;
+// Create attachment table
+export async function createAppointmentAttachmentsTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS appointment_attachments (
+      id SERIAL PRIMARY KEY,
 
-  const result = await pool.query(
-    `INSERT INTO appointments (
-      customer_id,
-      device_type,
-      brand_model,
-      problem_description,
-      preferred_date,
-      preferred_time
+      appointment_id INTEGER NOT NULL
+        REFERENCES appointments(id) ON DELETE CASCADE,
+
+      file_path TEXT NOT NULL,
+      original_name VARCHAR(255) NOT NULL,
+      mime_type VARCHAR(100) NOT NULL,
+
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
-    VALUES ($1, $2, $3, $4, $5, $6)
-    RETURNING *`,
-    [
+  `);
+}
+
+// Create appointment and save its attachments together
+export async function createAppointment(appointment, attachments = []) {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const {
       customer_id,
       device_type,
       brand_model,
       problem_description,
       preferred_date,
       preferred_time,
-    ]
-  );
+    } = appointment;
 
-  return result.rows[0];
+    const result = await client.query(
+      `INSERT INTO appointments (
+        customer_id,
+        device_type,
+        brand_model,
+        problem_description,
+        preferred_date,
+        preferred_time
+      )
+      VALUES ($1, $2, $3, $4, $5, $6)
+      RETURNING *`,
+      [
+        customer_id,
+        device_type,
+        brand_model,
+        problem_description,
+        preferred_date,
+        preferred_time,
+      ]
+    );
+
+    const newAppointment = result.rows[0];
+
+    for (const file of attachments) {
+      await client.query(
+        `INSERT INTO appointment_attachments (
+          appointment_id,
+          file_path,
+          original_name,
+          mime_type
+        )
+        VALUES ($1, $2, $3, $4)`,
+        [
+          newAppointment.id,
+          `/uploads/appointments/${file.filename}`,
+          file.originalname,
+          file.mimetype,
+        ]
+      );
+    }
+
+    await client.query("COMMIT");
+
+    return newAppointment;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 // Get appointments belonging to one customer
 export async function findAppointmentsByCustomer(customerId) {
   const result = await pool.query(
-    `SELECT *
-     FROM appointments
-     WHERE customer_id = $1
-     ORDER BY created_at DESC`,
+    `SELECT
+      a.*,
+      COALESCE(
+        (
+          SELECT json_agg(
+            json_build_object(
+              'id', att.id,
+              'file_path', att.file_path,
+              'original_name', att.original_name,
+              'mime_type', att.mime_type
+            )
+          )
+          FROM appointment_attachments att
+          WHERE att.appointment_id = a.id
+        ),
+        '[]'::json
+      ) AS attachments
+     FROM appointments a
+     WHERE a.customer_id = $1
+     ORDER BY a.created_at DESC`,
     [customerId]
   );
+
+  return result.rows;
+}
+
+// Get all appointments with customer, technician and attachment details
+export async function findAllAppointments() {
+  const result = await pool.query(`
+    SELECT
+      a.id,
+      a.customer_id,
+      a.device_type,
+      a.brand_model,
+      a.problem_description,
+      a.preferred_date,
+      a.preferred_time,
+      a.status,
+      a.technician_id,
+      a.created_at,
+      a.updated_at,
+
+      customer.name AS customer_name,
+      customer.email AS customer_email,
+
+      technician.name AS technician_name,
+
+      COALESCE(
+        (
+          SELECT json_agg(
+            json_build_object(
+              'id', att.id,
+              'file_path', att.file_path,
+              'original_name', att.original_name,
+              'mime_type', att.mime_type
+            )
+          )
+          FROM appointment_attachments att
+          WHERE att.appointment_id = a.id
+        ),
+        '[]'::json
+      ) AS attachments
+
+    FROM appointments a
+
+    INNER JOIN users customer
+      ON a.customer_id = customer.id
+
+    LEFT JOIN users technician
+      ON a.technician_id = technician.id
+
+    ORDER BY a.created_at DESC
+  `);
 
   return result.rows;
 }
