@@ -31,10 +31,10 @@ export function registerAccount({ name, email, password, role }) {
   });
 }
 
-export function loginAccount({ email, password, role }) {
+export function loginAccount({ email, password }) {
   return request("/login", {
     method: "POST",
-    body: JSON.stringify({ email, password, role }),
+    body: JSON.stringify({ email, password }),
   });
 }
 

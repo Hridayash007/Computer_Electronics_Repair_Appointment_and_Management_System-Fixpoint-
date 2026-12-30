@@ -16,7 +16,6 @@ function Login() {
   const [formData, setFormData] = useState({
     email: "",
     password: "",
-    role: "customer",
   });
 
   const [error, setError] = useState("");
@@ -47,7 +46,6 @@ function Login() {
         JSON.stringify(result.user)
       );
 
-      // Redirect according to the logged-in user's role
       const dashboardRoutes = {
         admin: "/admin/dashboard",
         technician: "/technician/dashboard",
@@ -78,7 +76,11 @@ function Login() {
       <section className="login-banner">
         <div className="brand-content">
           <Link to="/" className="brand-home">
-            FixPoint
+            <img
+              src="/gallery/fixpoint-logo.webp"
+              alt="FixPoint"
+              className="fixpoint-logo-auth"
+            />
           </Link>
 
           <h1>
@@ -102,27 +104,6 @@ function Login() {
           </p>
 
           <form onSubmit={handleSubmit}>
-            <fieldset className="role-selection">
-              <legend>Log in as</legend>
-
-              {[
-                { value: "customer", label: "Customer" },
-                { value: "technician", label: "Technician" },
-                { value: "admin", label: "Admin" },
-              ].map((role) => (
-                <label className="role-option" key={role.value}>
-                  <input
-                    type="radio"
-                    name="role"
-                    value={role.value}
-                    checked={formData.role === role.value}
-                    onChange={handleChange}
-                  />
-                  {role.label}
-                </label>
-              ))}
-            </fieldset>
-
             <Input
               label="Email"
               type="email"
