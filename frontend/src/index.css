@@ -4613,3 +4613,27 @@ body {
     margin-bottom: 28px;
   }
 }
+
+/* FixPoint logo in navbar */
+.fixpoint-logo-navbar {
+  display: block;
+  width: 110px;
+  height: 90px;
+  object-fit: contain;
+}
+
+/* FixPoint logo on login and register pages */
+.fixpoint-logo-auth {
+  display: block;
+  width: 145px;
+  height: 145px;
+  object-fit: contain;
+}
+
+/* Keep logo links properly aligned */
+.home-logo,
+.brand-home {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
