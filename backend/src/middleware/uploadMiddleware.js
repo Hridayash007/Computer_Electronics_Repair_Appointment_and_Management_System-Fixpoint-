@@ -19,32 +19,24 @@ const PDF_TYPES = {
 
 function createUploader({ folder, types, maxSize, field }) {
   const directory = path.join(UPLOAD_ROOT, folder);
-
   fs.mkdirSync(directory, { recursive: true });
 
   const upload = multer({
     storage: multer.diskStorage({
       destination: directory,
-
       filename: (req, file, cb) => {
         const extension = types[file.mimetype];
-
         cb(null, crypto.randomUUID() + extension);
       },
     }),
-
     limits: {
       fileSize: maxSize,
       files: 1,
     },
-
     fileFilter: (req, file, cb) => {
       if (!types[file.mimetype]) {
-        return cb(
-          new AppError("File type not allowed", 400)
-        );
+        return cb(new AppError("File type not allowed", 400));
       }
-
       cb(null, true);
     },
   });
@@ -52,7 +44,6 @@ function createUploader({ folder, types, maxSize, field }) {
   return upload.single(field);
 }
 
-// Profile picture upload
 export const uploadAvatar = createUploader({
   folder: "avatars",
   types: IMAGE_TYPES,
@@ -60,10 +51,40 @@ export const uploadAvatar = createUploader({
   field: "avatar",
 });
 
-// Repair document or receipt upload
 export const uploadPdf = createUploader({
   folder: "documents",
   types: PDF_TYPES,
   maxSize: 5 * 1024 * 1024,
   field: "file",
 });
+
+// Appointment attachments: up to 5 images or PDFs.
+const APPOINTMENT_TYPES = {
+  ...IMAGE_TYPES,
+  ...PDF_TYPES,
+};
+
+const appointmentDirectory = path.join(UPLOAD_ROOT, "appointments");
+fs.mkdirSync(appointmentDirectory, { recursive: true });
+
+const appointmentUpload = multer({
+  storage: multer.diskStorage({
+    destination: appointmentDirectory,
+    filename: (req, file, cb) => {
+      const extension = APPOINTMENT_TYPES[file.mimetype];
+      cb(null, crypto.randomUUID() + extension);
+    },
+  }),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 5,
+  },
+  fileFilter: (req, file, cb) => {
+    if (!APPOINTMENT_TYPES[file.mimetype]) {
+      return cb(new AppError("Only JPG, PNG, WebP and PDF files are allowed.", 400));
+    }
+    cb(null, true);
+  },
+});
+
+export const uploadAppointments = appointmentUpload.array("attachments", 5);
