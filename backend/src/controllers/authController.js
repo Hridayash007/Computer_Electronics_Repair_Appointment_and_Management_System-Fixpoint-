@@ -58,14 +58,6 @@ export async function login(req, res) {
   const email = req.body.email.trim().toLowerCase();
   const user = await findByEmail(email);
 
-  // Verify selected role.
-  if (user && req.body.role !== user.role) {
-    throw new AppError(
-      "This account is not registered as the selected role",
-      401
-    );
-  }
-
   const passwordMatches = user
     ? await bcrypt.compare(req.body.password, user.password_hash)
     : false;
