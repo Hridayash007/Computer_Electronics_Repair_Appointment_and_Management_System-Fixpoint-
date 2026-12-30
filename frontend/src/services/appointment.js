@@ -4,12 +4,14 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 async function appointmentRequest(path, options = {}) {
   let response;
 
+  const isFormData = options.body instanceof FormData;
+
   try {
     response = await fetch(`${API_BASE_URL}/appointments${path}`, {
       ...options,
       credentials: "include",
       headers: {
-        "Content-Type": "application/json",
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
         ...options.headers,
       },
     });
@@ -32,15 +34,26 @@ async function appointmentRequest(path, options = {}) {
 
 // Book a new appointment
 export function bookAppointment(appointmentData) {
+  const isFormData = appointmentData instanceof FormData;
+
   return appointmentRequest("/", {
     method: "POST",
-    body: JSON.stringify(appointmentData),
+    body: isFormData
+      ? appointmentData
+      : JSON.stringify(appointmentData),
   });
 }
 
 // Get logged-in customer's appointments
 export function getMyAppointments() {
   return appointmentRequest("/my", {
+    method: "GET",
+  });
+}
+
+// Get all appointments (Admin only)
+export function getAllAppointments() {
+  return appointmentRequest("/admin", {
     method: "GET",
   });
 }
