@@ -18,7 +18,6 @@ function BookRepair() {
     "16:30",
   ];
 
-  // Get today's date using local time
   const today = new Date();
   const minimumDate = [
     today.getFullYear(),
@@ -34,14 +33,38 @@ function BookRepair() {
 
     const form = e.currentTarget;
     const formData = new FormData(form);
+    const files = formData.getAll("repairFiles").filter(
+      (file) => file instanceof File && file.size > 0
+    );
 
-    const appointmentData = {
-      device_type: formData.get("deviceType").trim(),
-      brand_model: formData.get("brandModel").trim(),
-      problem_description: formData.get("problem").trim(),
-      preferred_date: formData.get("preferredDate"),
-      preferred_time: selectedTime,
-    };
+    if (files.length > 5) {
+      setError("You can upload a maximum of 5 files.");
+      return;
+    }
+
+    const appointmentData = new FormData();
+
+    appointmentData.append(
+      "device_type",
+      formData.get("deviceType").trim()
+    );
+    appointmentData.append(
+      "brand_model",
+      formData.get("brandModel").trim()
+    );
+    appointmentData.append(
+      "problem_description",
+      formData.get("problem").trim()
+    );
+    appointmentData.append(
+      "preferred_date",
+      formData.get("preferredDate")
+    );
+    appointmentData.append("preferred_time", selectedTime);
+
+    files.forEach((file) => {
+      appointmentData.append("attachments", file);
+    });
 
     try {
       setLoading(true);
@@ -93,7 +116,6 @@ function BookRepair() {
           <form onSubmit={handleSubmit}>
             <div className="book-repair-grid">
 
-              {/* Device Information */}
               <section className="book-repair-card">
                 <h2>Device Information</h2>
 
@@ -158,18 +180,17 @@ function BookRepair() {
                     id="repairFiles"
                     name="repairFiles"
                     type="file"
-                    accept="image/*,.pdf"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
                     multiple
                   />
 
                   <small>
-                    You can upload device photos or a warranty receipt.
-                    File uploading will be connected in the next step.
+                    Upload up to 5 files (JPG, PNG, WebP or PDF).
+                    Maximum size: 5 MB per file.
                   </small>
                 </div>
               </section>
 
-              {/* Appointment Details */}
               <section className="book-repair-card">
                 <h2>Appointment Details</h2>
 
