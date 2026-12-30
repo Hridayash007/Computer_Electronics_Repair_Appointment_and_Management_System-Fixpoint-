@@ -1278,43 +1278,43 @@ body {
 }
 
 .status-in-repair {
-  background: #e6edff;
+  background: transparent;
   color: #315bc0;
 }
 
 .status-pending {
-  background: #fff1dc;
+  background: transparent;
   color: #c17b1c;
 }
 
 .status-completed {
-  background: #e0f5ed;
+  background:transparent;
   color: #168367;
 }
 
 .status-today {
-  background: #fff0d9;
+  background: transparent;
   color: #bd7819;
 }
 
 .status-tomorrow {
-  background: #e8edff;
+  background: transparent;
   color: #4262bb;
 }
 
 .status-thursday {
-  background: #e0f5ed;
+  background: transparent;
   color: #168367;
 }
 
 .status-2-left,
 .status-3-left {
-  background: #fff0d9;
+  background: transparent;
   color: #bd7819;
 }
 
 .status-9-left {
-  background: #e0f5ed;
+  background: transparent;
   color: #168367;
 }
 
@@ -1946,17 +1946,17 @@ body {
 }
 
 .admin-status.confirmed {
-  background: #def5ed;
+  background: transparent;
   color: #07836b;
 }
 
 .admin-status.in-repair {
-  background: #e6edff;
+  background: transparent;
   color: #315fbd;
 }
 
 .admin-status.pending {
-  background: #fff0d8;
+  background: transparent;
   color: #b87815;
 }
 
@@ -2029,7 +2029,7 @@ body {
 }
 
 .stock-badge {
-  background: #fff2d9;
+  background: transparent;
   color: #b77916;
   padding: 5px 9px;
   border-radius: 20px;
@@ -2039,7 +2039,7 @@ body {
 }
 
 .stock-badge.stock-out {
-  background: #fde7e7;
+  background: transparent;
   color: #b83c3c;
 }
 
@@ -2281,17 +2281,17 @@ body {
 
 .inventory-status.in-stock {
   color: #13836e;
-  background: #e0f5ee;
+  background: transparent;
 }
 
 .inventory-status.low-stock {
   color: #a66b0c;
-  background: #fff2d9;
+  background: transparent;
 }
 
 .inventory-status.out-of-stock {
   color: #b33c42;
-  background: #fbe5e6;
+  background: transparent;
 }
 
 /* ================================
@@ -3304,7 +3304,7 @@ body {
 }
 
 .assign-count {
-  background: #e0f4f0;
+  background: transparent;
   color: #108d7d;
   padding: 9px 15px;
   border-radius: 20px;
@@ -3385,7 +3385,7 @@ body {
 .job-status {
   font-size: 10px;
   color: #b7791f;
-  background: #fff5df;
+  background: transparent ;
   padding: 5px 8px;
   border-radius: 15px;
 }
@@ -3398,7 +3398,7 @@ body {
 
 .specialization-tag {
   display: inline-block;
-  background: #edf3ff;
+  background: transparent;
   color: #4168ad;
   font-size: 11px;
   padding: 5px 9px;
@@ -3713,17 +3713,17 @@ body {
 
 .due-today {
   color: #a56a16;
-  background: #fff2d8;
+  background: transparent;
 }
 
 .due-tomorrow {
   color: #108d7d;
-  background: #e0f4f0;
+  background: transparent;
 }
 
 .due-later {
   color: #4767a5;
-  background: #eaf0ff;
+  background: transparent;
 }
 
 .my-job-select {
@@ -3970,7 +3970,7 @@ body {
 
 .profile-role {
   display: inline-block;
-  background: #e0f4f0;
+  background: transparent;
   color: #109f8c;
   padding: 6px 12px;
   border-radius: 20px;
@@ -4122,7 +4122,7 @@ body {
 }
 
 .profile-security-label {
-  background: #e0f4f0;
+  background: transparent;
   color: #109f8c;
   border-radius: 15px;
   padding: 6px 11px;
