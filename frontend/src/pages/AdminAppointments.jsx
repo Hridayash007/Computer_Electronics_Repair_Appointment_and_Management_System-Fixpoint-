@@ -1,115 +1,104 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "../components/layout/Navbar";
+import { getAllAppointments } from "../services/appointment";
 
 function AdminAppointments() {
-  const [appointments, setAppointments] = useState([
-    {
-      id: 1,
-      time: "09:00",
-      customer: "Maya Thapa",
-      device: "HP Pavilion",
-      issue: "Screen replacement",
-      status: "Confirmed",
-      technician: "Sita Rai",
-    },
-    {
-      id: 2,
-      time: "10:30",
-      customer: "Aarav Shrestha",
-      device: "Dell XPS 13",
-      issue: "Battery replacement",
-      status: "In repair",
-      technician: "Sita Rai",
-    },
-    {
-      id: 3,
-      time: "12:00",
-      customer: "Nima Lama",
-      device: "Lenovo T14",
-      issue: "No boot",
-      status: "Pending",
-      technician: "Unassigned",
-    },
-    {
-      id: 4,
-      time: "14:00",
-      customer: "Rohan Karki",
-      device: "iPhone 12",
-      issue: "Charging port",
-      status: "Pending",
-      technician: "Unassigned",
-    },
-    {
-      id: 5,
-      time: "15:30",
-      customer: "Sunita Rai",
-      device: "Desktop PC",
-      issue: "Slow performance",
-      status: "Completed",
-      technician: "Bikash K.",
-    },
-  ]);
-
-  const [activeFilter, setActiveFilter] = useState("All");
+  const [appointments, setAppointments] = useState([]);
+  const [activeFilter, setActiveFilter] = useState("all");
   const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const filters = ["All", "Pending", "Confirmed", "Completed"];
+  const fetchAppointments = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const data = await getAllAppointments();
+      setAppointments(data.appointments || []);
+    } catch (err) {
+      setError(err.message || "Unable to load appointments.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAppointments();
+  }, []);
+
+  const formatDate = (date) => {
+    if (!date) return "Not available";
+
+    const [year, month, day] = date.slice(0, 10).split("-");
+
+    return new Date(
+      Number(year),
+      Number(month) - 1,
+      Number(day)
+    ).toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const formatTime = (time) => {
+    if (!time) return "Not available";
+
+    const [hours, minutes] = time.split(":");
+    const hour = Number(hours);
+    const period = hour >= 12 ? "PM" : "AM";
+    const displayHour = hour % 12 || 12;
+
+    return `${displayHour}:${minutes} ${period}`;
+  };
+
+  const statusLabels = {
+    pending: "Pending",
+    confirmed: "Confirmed",
+    received: "Received",
+    diagnosing: "Diagnosing",
+    in_progress: "In Progress",
+    ready_for_pickup: "Ready for Pickup",
+    completed: "Completed",
+    cancelled: "Cancelled",
+  };
+
+  const filters = [
+    { label: "All", value: "all" },
+    { label: "Pending", value: "pending" },
+    { label: "Confirmed", value: "confirmed" },
+    { label: "In Progress", value: "in_progress" },
+    { label: "Completed", value: "completed" },
+    { label: "Cancelled", value: "cancelled" },
+  ];
 
   const counts = {
-    All: appointments.length,
-    Pending: appointments.filter(
-      (item) => item.status === "Pending"
-    ).length,
-    Confirmed: appointments.filter(
-      (item) => item.status === "Confirmed"
-    ).length,
-    Completed: appointments.filter(
-      (item) => item.status === "Completed"
-    ).length,
+    all: appointments.length,
+    ...Object.fromEntries(
+      filters
+        .filter((filter) => filter.value !== "all")
+        .map((filter) => [
+          filter.value,
+          appointments.filter(
+            (item) => item.status === filter.value
+          ).length,
+        ])
+    ),
   };
 
   const filteredAppointments =
-    activeFilter === "All"
+    activeFilter === "all"
       ? appointments
       : appointments.filter(
           (item) => item.status === activeFilter
         );
 
-  const handleConfirm = (id) => {
-    setAppointments((previous) =>
-      previous.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status: "Confirmed",
-              technician:
-                item.technician === "Unassigned"
-                  ? "Sita Rai"
-                  : item.technician,
-            }
-          : item
-      )
-    );
-  };
-
-  const handleReassign = (id) => {
-    setAppointments((previous) =>
-      previous.map((item) => {
-        if (item.id !== id) return item;
-
-        const nextTechnician =
-          item.technician === "Sita Rai"
-            ? "Bikash K."
-            : "Sita Rai";
-
-        return {
-          ...item,
-          technician: nextTechnician,
-        };
-      })
-    );
-  };
+  const attachments = Array.isArray(selectedAppointment?.attachments)
+    ? selectedAppointment.attachments
+    : [];
 
   return (
     <>
@@ -118,7 +107,6 @@ function AdminAppointments() {
       <main className="admin-appointments-page">
         <div className="admin-appointments-container">
 
-          {/* Page Header */}
           <div className="appointments-header">
             <div>
               <h1>Appointments</h1>
@@ -133,24 +121,22 @@ function AdminAppointments() {
             </div>
           </div>
 
-          {/* Statistics and Filters */}
           <section className="appointments-summary">
             {filters.map((filter) => (
               <button
                 type="button"
-                key={filter}
+                key={filter.value}
                 className={`appointment-filter ${
-                  activeFilter === filter ? "active" : ""
+                  activeFilter === filter.value ? "active" : ""
                 }`}
-                onClick={() => setActiveFilter(filter)}
+                onClick={() => setActiveFilter(filter.value)}
               >
-                {filter}
-                <span>{counts[filter]}</span>
+                {filter.label}
+                <span>{counts[filter.value]}</span>
               </button>
             ))}
           </section>
 
-          {/* Appointments Table */}
           <section className="appointments-table-card">
             <div className="appointments-table-header">
               <div>
@@ -159,78 +145,89 @@ function AdminAppointments() {
                   Showing {filteredAppointments.length} appointments
                 </p>
               </div>
+
+              <button
+                type="button"
+                className="appointment-view-button"
+                onClick={fetchAppointments}
+                disabled={loading}
+              >
+                {loading ? "Refreshing..." : "Refresh"}
+              </button>
             </div>
 
-            <div className="appointments-table-wrapper">
-              <table className="appointments-table">
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>Customer</th>
-                    <th>Device and Issue</th>
-                    <th>Status</th>
-                    <th>Technician</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
+            {loading ? (
+              <div className="appointments-empty">
+                Loading appointments...
+              </div>
+            ) : error ? (
+              <div className="appointments-empty">
+                <p>{error}</p>
+                <button
+                  type="button"
+                  className="appointment-view-button"
+                  onClick={fetchAppointments}
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : (
+              <div className="appointments-table-wrapper">
+                <table className="appointments-table">
+                  <thead>
+                    <tr>
+                      <th>Appointment</th>
+                      <th>Customer</th>
+                      <th>Device and Issue</th>
+                      <th>Status</th>
+                      <th>Technician</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
 
-                <tbody>
-                  {filteredAppointments.length > 0 ? (
-                    filteredAppointments.map((appointment) => (
-                      <tr key={appointment.id}>
-                        <td>{appointment.time}</td>
+                  <tbody>
+                    {filteredAppointments.length > 0 ? (
+                      filteredAppointments.map((appointment) => (
+                        <tr key={appointment.id}>
+                          <td>
+                            <strong>
+                              #{String(appointment.id).padStart(5, "0")}
+                            </strong>
+                            <small>
+                              {formatDate(appointment.preferred_date)}
+                            </small>
+                            <small>
+                              {formatTime(appointment.preferred_time)}
+                            </small>
+                          </td>
 
-                        <td className="appointment-customer">
-                          {appointment.customer}
-                        </td>
+                          <td className="appointment-customer">
+                            <strong>{appointment.customer_name}</strong>
+                            <small>{appointment.customer_email}</small>
+                          </td>
 
-                        <td>
-                          <strong>{appointment.device}</strong>
-                          <small>{appointment.issue}</small>
-                        </td>
+                          <td>
+                            <strong>{appointment.brand_model}</strong>
+                            <small>{appointment.device_type}</small>
+                            <small>{appointment.problem_description}</small>
+                          </td>
 
-                        <td>
-                          <span
-                            className={`appointment-status ${
-                              appointment.status
-                                .toLowerCase()
-                                .replace(" ", "-")
-                            }`}
-                          >
-                            {appointment.status}
-                          </span>
-                        </td>
+                          <td>
+                            <span
+                              className={`appointment-status ${
+                                appointment.status.replaceAll("_", "-")
+                              }`}
+                            >
+                              {statusLabels[appointment.status] ||
+                                appointment.status}
+                            </span>
+                          </td>
 
-                        <td>{appointment.technician}</td>
+                          <td>
+                            {appointment.technician_name || "Unassigned"}
+                          </td>
 
-                        <td>
-                          <div className="appointment-actions">
-                            {appointment.status === "Pending" ? (
-                              <button
-                                type="button"
-                                className="appointment-action-link"
-                                onClick={() =>
-                                  handleConfirm(appointment.id)
-                                }
-                              >
-                                Confirm & assign
-                              </button>
-                            ) : appointment.status !== "Completed" ? (
-                              <button
-                                type="button"
-                                className="appointment-action-link"
-                                onClick={() =>
-                                  handleReassign(appointment.id)
-                                }
-                              >
-                                Reassign
-                              </button>
-                            ) : (
-                              <span className="appointment-no-action">
-                                —
-                              </span>
-                            )}
-
+                          <td>
                             <button
                               type="button"
                               className="appointment-view-button"
@@ -238,25 +235,24 @@ function AdminAppointments() {
                                 setSelectedAppointment(appointment)
                               }
                             >
-                              View ticket
+                              View Details
                             </button>
-                          </div>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan="6" className="appointments-empty">
+                          No appointments found.
                         </td>
                       </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan="6" className="appointments-empty">
-                        No appointments found.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
 
-          {/* Appointment Details Modal */}
           {selectedAppointment && (
             <div
               className="appointment-modal-overlay"
@@ -264,18 +260,22 @@ function AdminAppointments() {
             >
               <div
                 className="appointment-modal"
-                onClick={(e) => e.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
               >
                 <div className="appointment-modal-header">
                   <div>
                     <h2>Appointment Details</h2>
-                    <p>Ticket #RP-10{selectedAppointment.id}2</p>
+                    <p>
+                      Appointment #
+                      {String(selectedAppointment.id).padStart(5, "0")}
+                    </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setSelectedAppointment(null)}
                     className="appointment-modal-close"
+                    aria-label="Close appointment details"
                   >
                     ×
                   </button>
@@ -284,34 +284,111 @@ function AdminAppointments() {
                 <div className="appointment-modal-details">
                   <div>
                     <span>Customer</span>
-                    <strong>{selectedAppointment.customer}</strong>
+                    <strong>{selectedAppointment.customer_name}</strong>
+                  </div>
+
+                  <div>
+                    <span>Customer Email</span>
+                    <strong>{selectedAppointment.customer_email}</strong>
+                  </div>
+
+                  <div>
+                    <span>Appointment Date</span>
+                    <strong>
+                      {formatDate(selectedAppointment.preferred_date)}
+                    </strong>
                   </div>
 
                   <div>
                     <span>Appointment Time</span>
-                    <strong>{selectedAppointment.time}</strong>
+                    <strong>
+                      {formatTime(selectedAppointment.preferred_time)}
+                    </strong>
                   </div>
 
                   <div>
-                    <span>Device</span>
-                    <strong>{selectedAppointment.device}</strong>
+                    <span>Device Type</span>
+                    <strong>{selectedAppointment.device_type}</strong>
                   </div>
 
                   <div>
-                    <span>Issue</span>
-                    <strong>{selectedAppointment.issue}</strong>
+                    <span>Brand / Model</span>
+                    <strong>{selectedAppointment.brand_model}</strong>
                   </div>
 
                   <div>
                     <span>Status</span>
-                    <strong>{selectedAppointment.status}</strong>
+                    <strong>
+                      {statusLabels[selectedAppointment.status] ||
+                        selectedAppointment.status}
+                    </strong>
                   </div>
 
                   <div>
-                    <span>Technician</span>
-                    <strong>{selectedAppointment.technician}</strong>
+                    <span>Assigned Technician</span>
+                    <strong>
+                      {selectedAppointment.technician_name || "Unassigned"}
+                    </strong>
+                  </div>
+
+                  <div>
+                    <span>Problem Description</span>
+                    <strong>
+                      {selectedAppointment.problem_description}
+                    </strong>
                   </div>
                 </div>
+
+                <section className="appointment-attachments">
+                  <h3>Uploaded Attachments</h3>
+
+                  {attachments.length === 0 ? (
+                    <p>No attachments uploaded for this appointment.</p>
+                  ) : (
+                    <div className="appointment-attachment-list">
+                      {attachments.map((file) => (
+                        <div
+                          className="appointment-attachment-item"
+                          key={file.id}
+                        >
+                          {file.mime_type?.startsWith("image/") ? (
+                            <div className="appointment-image-attachment">
+                              <a
+                                href={file.file_path}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                <img
+                                  src={file.file_path}
+                                  alt={file.original_name}
+                                  loading="lazy"
+                                />
+                              </a>
+
+                              <span>{file.original_name}</span>
+                            </div>
+                          ) : (
+                            <div className="appointment-file-attachment">
+                              <span>
+                                {file.mime_type === "application/pdf"
+                                  ? "PDF Document"
+                                  : "Uploaded File"}
+                              </span>
+
+                              <a
+                                href={file.file_path}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {file.original_name} ↗
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </section>
 
                 <button
                   type="button"
