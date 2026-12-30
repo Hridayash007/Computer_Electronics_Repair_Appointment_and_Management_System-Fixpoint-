@@ -72,7 +72,11 @@ function Register() {
       <section className="login-banner">
         <div className="brand-content">
           <Link to="/" className="brand-home">
-            FixPoint
+            <img
+              src="/gallery/fixpoint-logo.webp"
+              alt="FixPoint"
+              className="fixpoint-logo-auth"
+            />
           </Link>
 
           <h1>
