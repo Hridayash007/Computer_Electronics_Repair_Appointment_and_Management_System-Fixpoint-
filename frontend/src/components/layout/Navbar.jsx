@@ -30,7 +30,11 @@ function Navbar() {
     <nav className="home-navbar">
       {/* Logo */}
       <Link to="/" className="home-logo">
-        FixPoint
+        <img
+          src="/gallery/fixpoint-logo.webp"
+          alt="FixPoint"
+          className="fixpoint-logo-navbar"
+        />
       </Link>
 
       {/* Navigation Links */}
