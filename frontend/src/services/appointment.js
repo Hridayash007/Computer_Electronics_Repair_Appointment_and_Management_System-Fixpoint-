@@ -57,3 +57,28 @@ export function getAllAppointments() {
     method: "GET",
   });
 }
+
+
+// Get all registered technicians (Admin only)
+export function getTechnicians() {
+  return appointmentRequest("/technicians", {
+    method: "GET",
+  });
+}
+
+// Assign or reassign a technician to an appointment (Admin only)
+export function assignTechnician(appointmentId, technicianId) {
+  return appointmentRequest(`/${appointmentId}/assign`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      technician_id: Number(technicianId),
+    }),
+  });
+}
+
+// Get jobs assigned to the logged-in technician
+export function getMyJobs() {
+  return appointmentRequest("/technician/my-jobs", {
+    method: "GET",
+  });
+}

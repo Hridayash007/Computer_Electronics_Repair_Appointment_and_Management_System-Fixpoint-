@@ -1,68 +1,89 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "../components/layout/Navbar";
+import {
+  getAllAppointments,
+  getTechnicians,
+  assignTechnician,
+} from "../services/appointment";
 
 function AssignTechnicians() {
-  const [jobs, setJobs] = useState([
-    {
-      id: "RP-1049",
-      device: "Lenovo T14",
-      issue: "Won't boot, suspected SSD failure",
-      specialization: "Storage",
-    },
-    {
-      id: "RP-1050",
-      device: "iPhone 12",
-      issue: "Charging port not working",
-      specialization: "Mobile",
-    },
-    {
-      id: "RP-1051",
-      device: "HP Pavilion",
-      issue: "Cracked screen after a drop",
-      specialization: "Display",
-    },
-  ]);
+  const [appointments, setAppointments] = useState([]);
+  const [technicians, setTechnicians] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [assigningId, setAssigningId] = useState(null);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
-  const [technicians] = useState([
-    {
-      id: 1,
-      name: "Sita Rai",
-      skills: "Laptops, storage and batteries",
-      workload: "2 active jobs",
-      availability: 65,
-      specialization: ["Storage", "Battery", "Laptop"],
-    },
-    {
-      id: 2,
-      name: "Bikash Karki",
-      skills: "Desktops, networking",
-      workload: "2 active jobs",
-      availability: 45,
-      specialization: ["Desktop", "Networking"],
-    },
-    {
-      id: 3,
-      name: "Anita Gurung",
-      skills: "Printers, tablets, screens",
-      workload: "1 active job",
-      availability: 85,
-      specialization: ["Display", "Mobile", "Printer"],
-    },
-  ]);
+  useEffect(() => {
+    loadData();
+  }, []);
 
-  const [assignedJobs, setAssignedJobs] = useState([]);
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-  const handleAssign = (job, technician) => {
-    setAssignedJobs((previous) => [
-      ...previous,
-      { ...job, technician: technician.name },
-    ]);
+      const [appointmentData, technicianData] = await Promise.all([
+        getAllAppointments(),
+        getTechnicians(),
+      ]);
 
-    setJobs((previous) =>
-      previous.filter((item) => item.id !== job.id)
-    );
+      setAppointments(appointmentData.appointments || []);
+      setTechnicians(technicianData.technicians || []);
+    } catch (err) {
+      setError(err.message || "Unable to load assignment data.");
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const handleAssign = async (appointmentId, technicianId) => {
+    try {
+      setAssigningId(appointmentId);
+      setError("");
+      setMessage("");
+
+      await assignTechnician(appointmentId, technicianId);
+
+      setMessage(`Technician assigned successfully to appointment #${appointmentId}.`);
+
+      await loadData();
+    } catch (err) {
+      setError(err.message || "Unable to assign technician.");
+    } finally {
+      setAssigningId(null);
+    }
+  };
+
+  const unassignedAppointments = appointments.filter(
+    (appointment) => !appointment.technician_id
+  );
+
+  const assignedAppointments = appointments.filter(
+    (appointment) => appointment.technician_id
+  );
+
+  const getTechnicianName = (technicianId) => {
+    const technician = technicians.find(
+      (item) => item.id === technicianId
+    );
+
+    return technician?.name || "Unknown technician";
+  };
+
+  if (loading) {
+    return (
+      <>
+        <Navbar />
+        <main className="assign-page">
+          <div className="assign-container">
+            <p>Loading appointments and technicians...</p>
+          </div>
+        </main>
+      </>
+    );
+  }
 
   return (
     <>
@@ -74,140 +95,173 @@ function AssignTechnicians() {
             <div>
               <h1>Assign Technicians</h1>
               <p>
-                Match each job to a technician by specialisation
-                and availability.
+                Assign registered technicians to customer repair appointments.
               </p>
             </div>
+
             <span className="assign-count">
-              {jobs.length} Unassigned Jobs
+              {unassignedAppointments.length} Unassigned Jobs
             </span>
           </div>
 
+          {error && (
+            <p className="parts-message" role="alert">
+              {error}
+            </p>
+          )}
+
+          {message && (
+            <p className="parts-message" role="status">
+              {message}
+            </p>
+          )}
+
           <div className="assign-layout">
-            {/* Unassigned Jobs */}
             <section className="assign-panel jobs-panel">
               <div className="panel-heading">
                 <h2>Unassigned Jobs</h2>
-                <span>{jobs.length}</span>
+                <span>{unassignedAppointments.length}</span>
               </div>
 
               <div className="job-list">
-                {jobs.length > 0 ? (
-                  jobs.map((job) => (
-                    <article className="assign-job-card" key={job.id}>
+                {unassignedAppointments.length > 0 ? (
+                  unassignedAppointments.map((appointment) => (
+                    <article
+                      className="assign-job-card"
+                      key={appointment.id}
+                    >
                       <div className="job-card-top">
                         <h3>
-                          {job.id} · {job.device}
+                          #{appointment.id} · {appointment.brand_model}
                         </h3>
                         <span className="job-status">Unassigned</span>
                       </div>
 
-                      <p>{job.issue}</p>
+                      <p>
+                        {appointment.problem_description}
+                      </p>
 
                       <span className="specialization-tag">
-                        Needs: {job.specialization}
+                        {appointment.device_type}
                       </span>
 
-                      <div className="job-assign-options">
-                        {technicians.map((technician) => {
-                          const canAssign = technician.specialization.some(
-                            (skill) =>
-                              skill.toLowerCase() ===
-                              job.specialization.toLowerCase()
-                          );
+                      <p>
+                        Customer: {appointment.customer_name || "Customer"}
+                      </p>
 
-                          return (
-                            <button
-                              key={technician.id}
-                              className="assign-button"
-                              disabled={!canAssign}
-                              title={
-                                canAssign
-                                  ? `Assign to ${technician.name}`
-                                  : "Specialization does not match"
-                              }
-                              onClick={() =>
-                                handleAssign(job, technician)
-                              }
-                            >
-                              {technician.name}
-                            </button>
-                          );
-                        })}
+                      <p>
+                        Date:{" "}
+                        {String(appointment.preferred_date).slice(0, 10)}
+                      </p>
+
+                      <div className="job-assign-options">
+                        {technicians.map((technician) => (
+                          <button
+                            type="button"
+                            key={technician.id}
+                            className="assign-button"
+                            disabled={assigningId === appointment.id}
+                            onClick={() =>
+                              handleAssign(
+                                appointment.id,
+                                technician.id
+                              )
+                            }
+                          >
+                            {assigningId === appointment.id
+                              ? "Assigning..."
+                              : `Assign to ${technician.name}`}
+                          </button>
+                        ))}
                       </div>
                     </article>
                   ))
                 ) : (
                   <div className="assign-empty">
-                    <h3>All jobs assigned!</h3>
-                    <p>There are no unassigned jobs remaining.</p>
+                    <h3>No unassigned appointments</h3>
+                    <p>All current appointments have a technician assigned.</p>
                   </div>
                 )}
               </div>
             </section>
 
-            {/* Technicians */}
             <section className="assign-panel technicians-panel">
               <div className="panel-heading">
-                <h2>Technicians</h2>
+                <h2>Registered Technicians</h2>
                 <span>{technicians.length}</span>
               </div>
 
               <div className="technician-list">
-                {technicians.map((technician) => (
-                  <article
-                    className="technician-card"
-                    key={technician.id}
-                  >
-                    <div className="technician-info">
-                      <h3>{technician.name}</h3>
-                      <p>{technician.skills}</p>
-                      <small>{technician.workload}</small>
-                    </div>
-
-                    <div className="technician-availability">
-                      <div className="availability-track">
-                        <div
-                          className={`availability-fill ${
-                            technician.availability < 50
-                              ? "availability-low"
-                              : ""
-                          }`}
-                          style={{
-                            width: `${technician.availability}%`,
-                          }}
-                        />
+                {technicians.length > 0 ? (
+                  technicians.map((technician) => (
+                    <article
+                      className="technician-card"
+                      key={technician.id}
+                    >
+                      <div className="technician-info">
+                        <h3>{technician.name}</h3>
+                        <p>{technician.email}</p>
+                        <small>Technician ID: {technician.id}</small>
                       </div>
-                      <small>
-                        {technician.availability}% availability
-                      </small>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  ))
+                ) : (
+                  <p>No registered technicians found.</p>
+                )}
               </div>
             </section>
           </div>
 
-          {/* Assigned Jobs */}
           <section className="assigned-section">
             <div className="panel-heading">
-              <h2>Recently Assigned</h2>
-              <span>{assignedJobs.length}</span>
+              <h2>Assigned Appointments</h2>
+              <span>{assignedAppointments.length}</span>
             </div>
 
-            {assignedJobs.length === 0 ? (
+            {assignedAppointments.length === 0 ? (
               <p className="assigned-empty">
-                Assigned jobs will appear here.
+                No appointments have been assigned yet.
               </p>
             ) : (
               <div className="assigned-list">
-                {assignedJobs.map((job) => (
-                  <div className="assigned-item" key={job.id}>
+                {assignedAppointments.map((appointment) => (
+                  <div className="assigned-item" key={appointment.id}>
                     <div>
-                      <strong>{job.id} · {job.device}</strong>
-                      <p>{job.issue}</p>
+                      <strong>
+                        #{appointment.id} · {appointment.brand_model}
+                      </strong>
+                      <p>{appointment.problem_description}</p>
+                      <small>
+                        Customer: {appointment.customer_name}
+                      </small>
                     </div>
-                    <span>{job.technician}</span>
+
+                    <div>
+                      <strong>
+                        {getTechnicianName(appointment.technician_id)}
+                      </strong>
+
+                      <select
+                        aria-label={`Reassign appointment ${appointment.id}`}
+                        value={appointment.technician_id}
+                        disabled={assigningId === appointment.id}
+                        onChange={(e) =>
+                          handleAssign(
+                            appointment.id,
+                            e.target.value
+                          )
+                        }
+                      >
+                        {technicians.map((technician) => (
+                          <option
+                            key={technician.id}
+                            value={technician.id}
+                          >
+                            {technician.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 ))}
               </div>
