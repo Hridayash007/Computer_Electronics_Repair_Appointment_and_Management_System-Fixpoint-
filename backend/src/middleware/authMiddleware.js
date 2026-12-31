@@ -37,3 +37,12 @@ export function requireAdmin(req, res, next) {
 
   next();
 }
+
+
+export function requireTechnician(req, res, next) {
+  if (req.user?.role !== "technician") {
+    return next(new AppError("Technician access required", 403));
+  }
+
+  next();
+}
