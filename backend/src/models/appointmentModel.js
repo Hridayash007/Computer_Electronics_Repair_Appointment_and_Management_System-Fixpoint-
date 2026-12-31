@@ -204,3 +204,49 @@ export async function findAllAppointments() {
 
   return result.rows;
 }
+
+
+export async function assignTechnician(appointmentId, technicianId) {
+  const result = await pool.query(
+    `UPDATE appointments
+     SET technician_id = $1,
+         updated_at = NOW()
+     WHERE id = $2
+     RETURNING *`,
+    [technicianId, appointmentId]
+  );
+
+  return result.rows[0];
+}
+
+export async function findAppointmentsByTechnician(technicianId) {
+  const result = await pool.query(
+    `SELECT
+       a.*,
+       customer.name AS customer_name,
+       customer.email AS customer_email,
+       COALESCE(
+         (
+           SELECT json_agg(
+             json_build_object(
+               'id', att.id,
+               'file_path', att.file_path,
+               'original_name', att.original_name,
+               'mime_type', att.mime_type
+             )
+           )
+           FROM appointment_attachments att
+           WHERE att.appointment_id = a.id
+         ),
+         '[]'::json
+       ) AS attachments
+     FROM appointments a
+     INNER JOIN users customer
+       ON a.customer_id = customer.id
+     WHERE a.technician_id = $1
+     ORDER BY a.preferred_date ASC, a.preferred_time ASC`,
+    [technicianId]
+  );
+
+  return result.rows;
+}
