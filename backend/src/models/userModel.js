@@ -95,3 +95,15 @@ export async function updateProfilePicture(userId, profilePicture) {
 
   return result.rows[0];
 }
+
+
+export async function findAllTechnicians() {
+  const result = await pool.query(
+    `SELECT id, name, email, profile_picture, created_at
+     FROM users
+     WHERE role = 'technician'
+     ORDER BY name ASC`
+  );
+
+  return result.rows;
+}
