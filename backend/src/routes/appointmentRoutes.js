@@ -10,11 +10,18 @@ import {
 import {
   requireAuth,
   requireAdmin,
+  requireTechnician,
 } from "../middleware/authMiddleware.js";
 
 import {
   uploadAppointments,
 } from "../middleware/uploadMiddleware.js";
+
+import {
+  getTechnicians,
+  assignTechnicianToAppointment,
+  getMyJobs,
+} from "../controllers/technicianController.js";
 
 const router = Router();
 
@@ -31,5 +38,29 @@ router.get("/my", requireAuth, getMyAppointments);
 
 // Admin: View all appointments
 router.get("/admin", requireAuth, requireAdmin, getAllAppointments);
+
+// Admin: Get all technicians
+router.get(
+  "/technicians",
+  requireAuth,
+  requireAdmin,
+  getTechnicians
+);
+
+// Admin: Assign or reassign technician
+router.patch(
+  "/:id/assign",
+  requireAuth,
+  requireAdmin,
+  assignTechnicianToAppointment
+);
+
+// Technician: View assigned jobs
+router.get(
+  "/technician/my-jobs",
+  requireAuth,
+  requireTechnician,
+  getMyJobs
+);
 
 export default router;
