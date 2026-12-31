@@ -1,58 +1,40 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "../components/layout/Navbar";
+import { getMyJobs } from "../services/appointment";
 
 function MyJobs() {
-  const [jobs] = useState([
-    {
-      id: "RP-1042",
-      device: "Dell XPS 13",
-      issue: "Battery drains in 40 minutes and the laptop gets hot.",
-      due: "Due today",
-    },
-    {
-      id: "RP-1045",
-      device: "HP Pavilion",
-      issue: "Cracked screen after a drop. 2 photos uploaded.",
-      due: "Tomorrow",
-    },
-    {
-      id: "RP-1047",
-      device: "Lenovo T14",
-      issue: "Won't boot. Suspected SSD failure.",
-      due: "Thursday",
-    },
-  ]);
+  const [jobs, setJobs] = useState([]);
+  const [selectedJob, setSelectedJob] = useState(null);
 
-  const [selectedJob, setSelectedJob] = useState(jobs[0]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [part, setPart] = useState("XPS 13 Battery");
   const [quantity, setQuantity] = useState("1");
   const [status, setStatus] = useState("Repairing");
   const [records, setRecords] = useState([]);
   const [message, setMessage] = useState("");
 
-  const handleSave = (e) => {
-    e.preventDefault();
+  useEffect(() => {
+    loadJobs();
+  }, []);
 
-    if (!selectedJob || Number(quantity) < 1) {
-      setMessage("Please enter a valid quantity.");
-      return;
+  async function loadJobs() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await getMyJobs();
+      const assignedJobs = response.appointments || [];
+
+      setJobs(assignedJobs);
+      setSelectedJob(assignedJobs[0] || null);
+    } catch (err) {
+      setError(err.message || "Failed to load assigned jobs.");
+    } finally {
+      setLoading(false);
     }
-
-    setRecords((previous) => [
-      ...previous,
-      {
-        jobId: selectedJob.id,
-        part,
-        quantity: Number(quantity),
-        status,
-      },
-    ]);
-
-    setMessage(`Parts recorded successfully for ${selectedJob.id}.`);
-    setQuantity("1");
-  };
-
+  }
   return (
     <>
       <Navbar />
@@ -84,7 +66,7 @@ function MyJobs() {
                     type="button"
                     key={job.id}
                     className={`my-job-card ${
-                      selectedJob.id === job.id ? "selected-job" : ""
+                      selectedJob?.id === job.id ? "selected-job" : ""
                     }`}
                     onClick={() => {
                       setSelectedJob(job);
@@ -123,10 +105,11 @@ function MyJobs() {
             <section className="my-jobs-panel parts-panel">
               <div className="my-jobs-panel-heading">
                 <h2>Record Parts Used</h2>
-                <span>{selectedJob.id}</span>
+                <span>{selectedJob ? `#${selectedJob.id}` : "No job selected"}</span>
               </div>
 
-              <form onSubmit={handleSave} className="parts-form">
+              {selectedJob && (
+                <form onSubmit={handleSave} className="parts-form">
                 <div className="parts-selected-job">
                   <small>Selected repair</small>
                   <strong>{selectedJob.device}</strong>
@@ -186,6 +169,7 @@ function MyJobs() {
                   </p>
                 )}
               </form>
+              )}
             </section>
           </div>
 
