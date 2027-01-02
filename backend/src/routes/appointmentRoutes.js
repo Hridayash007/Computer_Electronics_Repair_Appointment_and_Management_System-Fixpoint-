@@ -23,6 +23,13 @@ import {
   getMyJobs,
 } from "../controllers/technicianController.js";
 
+import {
+  getTechnicians,
+  assignTechnicianToAppointment,
+  getMyJobs,
+  updateMyJobStatus,
+} from "../controllers/technicianController.js";
+
 const router = Router();
 
 // Customer: Book appointment with optional attachments
@@ -64,3 +71,11 @@ router.get(
 );
 
 export default router;
+
+// Technician: Update status of an assigned job
+router.patch(
+  "/technician/:id/status",
+  requireAuth,
+  requireTechnician,
+  updateMyJobStatus
+);
