@@ -1,7 +1,11 @@
 
 import { useEffect, useState } from "react";
 import Navbar from "../components/layout/Navbar";
-import { getMyAppointments } from "../services/appointment";
+import {
+  getMyAppointments,
+  cancelMyAppointment,
+  rescheduleMyAppointment,
+} from "../services/appointment";
 
 const repairSteps = [
   {
@@ -82,6 +86,14 @@ function RepairTracking() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [actionError, setActionError] = useState("");
+  const [actionMessage, setActionMessage] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
+
+  const [showReschedule, setShowReschedule] = useState(false);
+  const [rescheduleDate, setRescheduleDate] = useState("");
+  const [rescheduleTime, setRescheduleTime] = useState("");
+
   useEffect(() => {
     let active = true;
 
@@ -116,6 +128,75 @@ function RepairTracking() {
   const handleFeedback = () => {
     alert("Feedback feature will be available soon!");
   };
+
+  // Cancel customer appointment
+const handleCancelAppointment = async () => {
+  const confirmed = window.confirm(
+    "Are you sure you want to cancel this appointment?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setActionLoading(true);
+    setActionError("");
+    setActionMessage("");
+
+    const result = await cancelMyAppointment(
+      selectedAppointment.id
+    );
+
+    setSelectedAppointment(result.appointment);
+
+    setAppointments((previous) =>
+      previous.map((appointment) =>
+        appointment.id === result.appointment.id
+          ? result.appointment
+          : appointment
+      )
+    );
+
+    setActionMessage("Appointment cancelled successfully.");
+  } catch (err) {
+    setActionError(err.message);
+  } finally {
+    setActionLoading(false);
+  }
+};
+
+// Reschedule customer appointment
+const handleRescheduleAppointment = async (event) => {
+  event.preventDefault();
+
+  try {
+    setActionLoading(true);
+    setActionError("");
+    setActionMessage("");
+
+    const result = await rescheduleMyAppointment(
+      selectedAppointment.id,
+      rescheduleDate,
+      rescheduleTime
+    );
+
+    setSelectedAppointment(result.appointment);
+
+    setAppointments((previous) =>
+      previous.map((appointment) =>
+        appointment.id === result.appointment.id
+          ? result.appointment
+          : appointment
+      )
+    );
+
+    setShowReschedule(false);
+    setActionMessage("Appointment rescheduled successfully.");
+  } catch (err) {
+    setActionError(err.message);
+  } finally {
+    setActionLoading(false);
+  }
+};
 
   return (
     <>
@@ -350,6 +431,124 @@ function RepairTracking() {
                     {formatDate(selectedAppointment.created_at)}
                   </strong>
                 </div>
+
+                {/* Customer Appointment Actions */}
+
+                  {actionError && (
+                  <p className="tracking-action-error" role="alert">
+                    {actionError}
+                  </p>
+                )}
+
+                {actionMessage && (
+                  <p className="tracking-action-success" role="status">
+                    {actionMessage}
+                  </p>
+                )}
+                {["pending", "confirmed"].includes(
+                  selectedAppointment.status
+                ) && (
+                  <div className="tracking-appointment-actions">
+                    <h3>Manage Appointment</h3>
+
+                    {!showReschedule && (
+                      <div className="tracking-action-buttons">
+                        <button
+                          type="button"
+                          className="tracking-secondary-button"
+                          disabled={actionLoading}
+                          onClick={() => {
+                            setActionError("");
+                            setActionMessage("");
+                            setRescheduleDate(
+                              selectedAppointment.preferred_date?.split("T")[0] || ""
+                            );
+                            setRescheduleTime(
+                              selectedAppointment.preferred_time?.slice(0, 5) || ""
+                            );
+                            setShowReschedule(true);
+                          }}
+                        >
+                          Reschedule
+                        </button>
+
+                        <button
+                          type="button"
+                          className="tracking-cancel-button"
+                          disabled={actionLoading}
+                          onClick={handleCancelAppointment}
+                        >
+                          {actionLoading ? "Please wait..." : "Cancel Appointment"}
+                        </button>
+                      </div>
+                    )}
+
+                    {showReschedule && (
+                      <form
+                        className="tracking-reschedule-form"
+                        onSubmit={handleRescheduleAppointment}
+                      >
+                        <label htmlFor="reschedule-date">
+                          New Appointment Date
+                        </label>
+
+                        <input
+                          id="reschedule-date"
+                          type="date"
+                          min={new Date().toLocaleDateString("en-CA")}
+                          value={rescheduleDate}
+                          onChange={(event) =>
+                            setRescheduleDate(event.target.value)
+                          }
+                          required
+                        />
+
+                        <label htmlFor="reschedule-time">
+                          New Appointment Time
+                        </label>
+
+                        <select
+                          id="reschedule-time"
+                          value={rescheduleTime}
+                          onChange={(event) =>
+                            setRescheduleTime(event.target.value)
+                          }
+                          required
+                        >
+                          <option value="">Select a time</option>
+                          <option value="09:00">09:00 AM</option>
+                          <option value="10:30">10:30 AM</option>
+                          <option value="12:00">12:00 PM</option>
+                          <option value="14:00">02:00 PM</option>
+                          <option value="15:30">03:30 PM</option>
+                          <option value="16:30">04:30 PM</option>
+                        </select>
+
+                        <div className="tracking-action-buttons">
+                          <button
+                            type="submit"
+                            className="tracking-secondary-button"
+                            disabled={actionLoading}
+                          >
+                            {actionLoading ? "Saving..." : "Save Changes"}
+                          </button>
+
+                          <button
+                            type="button"
+                            className="tracking-cancel-button"
+                            disabled={actionLoading}
+                            onClick={() => {
+                              setShowReschedule(false);
+                              setActionError("");
+                            }}
+                          >
+                            Go Back
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                )}
 
                 {selectedAppointment.status === "completed" && (
                   <button
