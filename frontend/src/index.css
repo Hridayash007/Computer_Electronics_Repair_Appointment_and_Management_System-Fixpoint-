@@ -3770,10 +3770,38 @@ body {
   font-weight: 600;
 }
 
+/* Keep the Assigned Jobs panel within a fixed height */
+.my-jobs-layout > .my-jobs-panel:first-child {
+  display: flex;
+  flex-direction: column;
+  max-height: 620px;
+  overflow: hidden;
+}
+
+/* Make only the jobs list scrollable */
 .my-jobs-list {
   display: flex;
   flex-direction: column;
   gap: 11px;
+  max-height: 520px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 8px;
+  min-height: 0;
+}
+
+/* Improve scrollbar appearance */
+.my-jobs-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.my-jobs-list::-webkit-scrollbar-thumb {
+  background: #b8c5d3;
+  border-radius: 10px;
+}
+
+.my-jobs-list::-webkit-scrollbar-track {
+  background: #f1f4f8;
 }
 
 .my-job-card {
