@@ -92,3 +92,25 @@ export function updateMyJobStatus(appointmentId, status) {
     }),
   });
 }
+
+// Cancel own appointment (Customer only)
+export function cancelMyAppointment(appointmentId) {
+  return appointmentRequest(`/${appointmentId}/cancel`, {
+    method: "PATCH",
+  });
+}
+
+// Reschedule own appointment (Customer only)
+export function rescheduleMyAppointment(
+  appointmentId,
+  preferred_date,
+  preferred_time
+) {
+  return appointmentRequest(`/${appointmentId}/reschedule`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      preferred_date,
+      preferred_time,
+    }),
+  });
+}
