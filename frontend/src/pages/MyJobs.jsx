@@ -1,7 +1,18 @@
 
 import { useEffect, useState } from "react";
 import Navbar from "../components/layout/Navbar";
-import { getMyJobs } from "../services/appointment";
+import {
+  getMyJobs,
+  updateMyJobStatus,
+} from "../services/appointment";
+
+const STATUS_TRANSITIONS = {
+  received: ["diagnosing"],
+  diagnosing: ["in_progress"],
+  in_progress: ["ready_for_pickup"],
+  ready_for_pickup: ["completed"],
+  completed: [],
+};
 
 function MyJobs() {
   const [jobs, setJobs] = useState([]);
@@ -15,6 +26,10 @@ function MyJobs() {
   const [status, setStatus] = useState("Repairing");
   const [records, setRecords] = useState([]);
   const [message, setMessage] = useState("");
+
+  const [nextStatus, setNextStatus] = useState("");
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
 
   useEffect(() => {
     loadJobs();
@@ -77,6 +92,10 @@ function MyJobs() {
   };
 
   return statusLabels[status] || status || "Unknown";
+}
+
+function getNextStatuses(currentStatus) {
+  return STATUS_TRANSITIONS[currentStatus] || [];
 }
 
   return (
