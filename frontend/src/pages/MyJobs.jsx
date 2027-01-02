@@ -333,6 +333,21 @@ function getNextStatuses(currentStatus) {
                         Save Parts Used
                       </button>
 
+                      <button
+                        type="button"
+                        className="save-parts-button"
+                        onClick={handleStatusUpdate}
+                        disabled={!nextStatus || updatingStatus}
+                      >
+                        {updatingStatus ? "Updating Status..." : "Update Repair Status"}
+                      </button>
+
+                      {statusMessage && (
+                        <p className="parts-message" role="status">
+                          {statusMessage}
+                        </p>
+                      )}
+
                       {message && (
                         <p className="parts-message" role="status">
                           {message}
