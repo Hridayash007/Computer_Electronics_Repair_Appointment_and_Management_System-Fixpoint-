@@ -82,3 +82,13 @@ export function getMyJobs() {
     method: "GET",
   });
 }
+
+// Update repair status of an assigned job (Technician only)
+export function updateMyJobStatus(appointmentId, status) {
+  return appointmentRequest(`/technician/${appointmentId}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      status,
+    }),
+  });
+}
