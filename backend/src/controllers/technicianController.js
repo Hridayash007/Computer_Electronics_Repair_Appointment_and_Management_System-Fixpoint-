@@ -6,7 +6,12 @@ import { findAllTechnicians } from "../models/userModel.js";
 import {
   assignTechnician,
   findAppointmentsByTechnician,
+  updateTechnicianAppointmentStatus,
 } from "../models/appointmentModel.js";
+
+import {
+  TECHNICIAN_UPDATABLE_STATUSES,
+} from "../utils/appointmentStatus.js";
 
 // Admin: Get all technicians
 export async function getTechnicians(req, res) {
@@ -63,5 +68,37 @@ export async function getMyJobs(req, res) {
   res.json({
     message: "Assigned jobs retrieved successfully",
     appointments,
+  });
+}
+
+// Technician: Update the status of an assigned appointment
+export async function updateMyJobStatus(req, res) {
+  const appointmentId = Number(req.params.id);
+  const { status } = req.body;
+
+  if (!Number.isInteger(appointmentId) || appointmentId <= 0) {
+    throw new AppError("Invalid appointment ID", 400);
+  }
+
+  if (!TECHNICIAN_UPDATABLE_STATUSES.includes(status)) {
+    throw new AppError("Invalid technician appointment status", 400);
+  }
+
+  const appointment = await updateTechnicianAppointmentStatus(
+    appointmentId,
+    req.user.id,
+    status
+  );
+
+  if (!appointment) {
+    throw new AppError(
+      "Appointment not found or not assigned to you",
+      404
+    );
+  }
+
+  res.json({
+    message: "Appointment status updated successfully",
+    appointment,
   });
 }

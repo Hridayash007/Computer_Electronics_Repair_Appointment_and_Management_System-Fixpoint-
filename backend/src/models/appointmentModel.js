@@ -1,6 +1,10 @@
 
 import pool from "../config/db.js";
 
+import {
+  isValidTechnicianStatusTransition,
+} from "../utils/appointmentStatus.js";
+
 export async function createAppointmentsTable() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS appointments (
@@ -257,17 +261,55 @@ export async function updateTechnicianAppointmentStatus(
   technicianId,
   status
 ) {
-  const result = await pool.query(
-    `
-      UPDATE appointments
-      SET status = $1,
-          updated_at = NOW()
-      WHERE id = $2
-        AND technician_id = $3
-      RETURNING *
-    `,
-    [status, appointmentId, technicianId]
-  );
+  const client = await pool.connect();
 
-  return result.rows[0] || null;
+  try {
+    await client.query("BEGIN");
+
+    // Find and lock the appointment assigned to this technician
+    const currentResult = await client.query(
+      `SELECT id, status
+       FROM appointments
+       WHERE id = $1
+         AND technician_id = $2
+       FOR UPDATE`,
+      [appointmentId, technicianId]
+    );
+
+    if (currentResult.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    const currentStatus = currentResult.rows[0].status;
+
+    // Validate the transition before updating
+    if (!isValidTechnicianStatusTransition(currentStatus, status)) {
+      const error = new Error(
+        `Cannot change status from ${currentStatus} to ${status}`
+      );
+
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const result = await client.query(
+      `UPDATE appointments
+       SET status = $1,
+           updated_at = NOW()
+       WHERE id = $2
+         AND technician_id = $3
+       RETURNING *`,
+      [status, appointmentId, technicianId]
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
