@@ -4774,3 +4774,121 @@ body {
   align-items: center;
   text-decoration: none;
 }
+
+/* =====================================
+   Customer Appointment Management
+===================================== */
+
+.tracking-appointment-actions {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e9ef;
+}
+
+.tracking-appointment-actions h3 {
+  color: #14213f;
+  font-size: 15px;
+  margin: 0 0 15px;
+}
+
+.tracking-action-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.tracking-secondary-button,
+.tracking-cancel-button {
+  padding: 11px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.tracking-secondary-button {
+  background: #109f8c;
+  color: white;
+  border: 1px solid #109f8c;
+}
+
+.tracking-secondary-button:hover {
+  background: #07866f;
+}
+
+.tracking-cancel-button {
+  background: white;
+  color: #c0392b;
+  border: 1px solid #e3b5b0;
+}
+
+.tracking-cancel-button:hover {
+  background: #fff0ee;
+}
+
+.tracking-secondary-button:disabled,
+.tracking-cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.tracking-reschedule-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.tracking-reschedule-form label {
+  color: #14213f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tracking-reschedule-form input,
+.tracking-reschedule-form select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dce4e9;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #14213f;
+  font-size: 13px;
+  outline: none;
+}
+
+.tracking-reschedule-form input:focus,
+.tracking-reschedule-form select:focus {
+  border-color: #109f8c;
+  box-shadow: 0 0 0 3px rgba(16, 159, 140, 0.1);
+}
+
+.tracking-action-error,
+.tracking-action-success {
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin: 10px 0;
+}
+
+.tracking-action-error {
+  background: #fff0ee;
+  color: #c0392b;
+}
+
+.tracking-action-success {
+  background: #e4f5f2;
+  color: #07866f;
+}
+
+@media (max-width: 480px) {
+  .tracking-action-buttons {
+    flex-direction: column;
+  }
+
+  .tracking-action-buttons button {
+    width: 100%;
+  }
+}
