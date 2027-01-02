@@ -1,0 +1,19 @@
+
+export const APPOINTMENT_STATUS = Object.freeze({
+  PENDING: "pending",
+  CONFIRMED: "confirmed",
+  RECEIVED: "received",
+  DIAGNOSING: "diagnosing",
+  IN_PROGRESS: "in_progress",
+  READY_FOR_PICKUP: "ready_for_pickup",
+  COMPLETED: "completed",
+  CANCELLED: "cancelled",
+});
+
+export const TECHNICIAN_UPDATABLE_STATUSES = Object.freeze([
+  APPOINTMENT_STATUS.RECEIVED,
+  APPOINTMENT_STATUS.DIAGNOSING,
+  APPOINTMENT_STATUS.IN_PROGRESS,
+  APPOINTMENT_STATUS.READY_FOR_PICKUP,
+  APPOINTMENT_STATUS.COMPLETED,
+]);
