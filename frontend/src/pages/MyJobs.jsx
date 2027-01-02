@@ -253,10 +253,7 @@ function getNextStatuses(currentStatus) {
                   </div>
 
                   {selectedJob && (
-                    <form
-                      onSubmit={handleSave}
-                      className="parts-form"
-                    >
+                    <form onSubmit={handleSave} className="parts-form">
                       <div className="parts-selected-job">
                         <small>Selected repair</small>
 
@@ -277,15 +274,9 @@ function getNextStatuses(currentStatus) {
                           onChange={(e) => setPart(e.target.value)}
                         >
                           <option value="SSD 512GB">SSD 512GB</option>
-                          <option value="Laptop RAM 8GB">
-                            Laptop RAM 8GB
-                          </option>
-                          <option value="Laptop Screen">
-                            Laptop Screen
-                          </option>
-                          <option value="Charging Port">
-                            Charging Port
-                          </option>
+                          <option value="Laptop RAM 8GB">Laptop RAM 8GB</option>
+                          <option value="Laptop Screen">Laptop Screen</option>
+                          <option value="Charging Port">Charging Port</option>
                           <option value="Keyboard">Keyboard</option>
                         </select>
                       </div>
@@ -303,6 +294,15 @@ function getNextStatuses(currentStatus) {
                         />
                       </div>
 
+                      {/* Save Parts Used */}
+                      <button
+                        type="submit"
+                        className="save-parts-button"
+                      >
+                        Save Parts Used
+                      </button>
+
+                      {/* Update Repair Status */}
                       <div className="my-jobs-form-group">
                         <label htmlFor="repairStatus">
                           Update Repair Status
@@ -328,13 +328,6 @@ function getNextStatuses(currentStatus) {
                       </div>
 
                       <button
-                        type="submit"
-                        className="save-parts-button"
-                      >
-                        Save Parts Used
-                      </button>
-
-                      <button
                         type="button"
                         className="save-parts-button"
                         onClick={handleStatusUpdate}
@@ -354,13 +347,12 @@ function getNextStatuses(currentStatus) {
                           {message}
                         </p>
                       )}
-                    </form>
+                   </form>
                   )}
-                </section>
-              </div>
+                  </section>
 
-              {/* Recent Parts Records */}
-              <section className="my-jobs-panel recent-parts-panel">
+                  {/* Recent Parts Records */}
+                  <section className="my-jobs-panel recent-parts-panel">
                 <div className="my-jobs-panel-heading">
                   <h2>Recently Recorded Parts</h2>
                   <span>{records.length}</span>
@@ -387,6 +379,7 @@ function getNextStatuses(currentStatus) {
                   </div>
                 )}
               </section>
+                          </div>
             </>
           )}
         </div>
