@@ -7,6 +7,7 @@ import {
 } from "../services/appointment";
 
 const STATUS_TRANSITIONS = {
+  pending: ["received"],
   received: ["diagnosing"],
   diagnosing: ["in_progress"],
   in_progress: ["ready_for_pickup"],
