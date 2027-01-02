@@ -309,16 +309,20 @@ function getNextStatuses(currentStatus) {
 
                         <select
                           id="repairStatus"
-                          value={status}
-                          onChange={(e) => setStatus(e.target.value)}
+                          value={nextStatus}
+                          onChange={(e) => {
+                            setNextStatus(e.target.value);
+                            setStatusMessage("");
+                          }}
+                          disabled={updatingStatus}
                         >
-                          <option value="Received">Received</option>
-                          <option value="Diagnosing">Diagnosing</option>
-                          <option value="Repairing">Repairing</option>
-                          <option value="Testing">Testing</option>
-                          <option value="Ready for Pickup">
-                            Ready for Pickup
-                          </option>
+                          <option value="">Select next status</option>
+
+                          {getNextStatuses(selectedJob.status).map((availableStatus) => (
+                            <option key={availableStatus} value={availableStatus}>
+                              {formatStatus(availableStatus)}
+                            </option>
+                          ))}
                         </select>
                       </div>
 
