@@ -45,6 +45,8 @@ function MyJobs() {
 
       setJobs(assignedJobs);
       setSelectedJob(assignedJobs[0] || null);
+
+      return assignedJobs;
     } catch (err) {
       setError(err.message || "Failed to load assigned jobs.");
     } finally {
@@ -69,15 +71,13 @@ function MyJobs() {
 
     const updatedAppointment = response.appointment;
 
-    setJobs((previousJobs) =>
-      previousJobs.map((job) =>
-        job.id === updatedAppointment.id
-          ? updatedAppointment
-          : job
-      )
+    const refreshedJobs = (await loadJobs()) || [];
+
+    const refreshedAppointment = refreshedJobs.find(
+      (job) => job.id === updatedAppointment.id
     );
 
-    setSelectedJob(updatedAppointment);
+    setSelectedJob(refreshedAppointment || updatedAppointment);
     setNextStatus("");
 
     setStatusMessage(
