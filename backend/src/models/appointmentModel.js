@@ -313,3 +313,50 @@ export async function updateTechnicianAppointmentStatus(
     client.release();
   }
 }
+
+
+// Customer: Cancel their own appointment
+export async function cancelCustomerAppointment(
+  appointmentId,
+  customerId
+) {
+  const result = await pool.query(
+    `UPDATE appointments
+     SET status = 'cancelled',
+         updated_at = NOW()
+     WHERE id = $1
+       AND customer_id = $2
+       AND status IN ('pending', 'confirmed')
+     RETURNING *`,
+    [appointmentId, customerId]
+  );
+
+  return result.rows[0] || null;
+}
+
+// Customer: Reschedule their own appointment
+export async function rescheduleCustomerAppointment(
+  appointmentId,
+  customerId,
+  preferredDate,
+  preferredTime
+) {
+  const result = await pool.query(
+    `UPDATE appointments
+     SET preferred_date = $1,
+         preferred_time = $2,
+         updated_at = NOW()
+     WHERE id = $3
+       AND customer_id = $4
+       AND status IN ('pending', 'confirmed')
+     RETURNING *`,
+    [
+      preferredDate,
+      preferredTime,
+      appointmentId,
+      customerId,
+    ]
+  );
+
+  return result.rows[0] || null;
+}
