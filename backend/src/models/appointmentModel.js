@@ -250,3 +250,24 @@ export async function findAppointmentsByTechnician(technicianId) {
 
   return result.rows;
 }
+
+// Technician: Update the status of their assigned appointment
+export async function updateTechnicianAppointmentStatus(
+  appointmentId,
+  technicianId,
+  status
+) {
+  const result = await pool.query(
+    `
+      UPDATE appointments
+      SET status = $1,
+          updated_at = NOW()
+      WHERE id = $2
+        AND technician_id = $3
+      RETURNING *
+    `,
+    [status, appointmentId, technicianId]
+  );
+
+  return result.rows[0] || null;
+}
