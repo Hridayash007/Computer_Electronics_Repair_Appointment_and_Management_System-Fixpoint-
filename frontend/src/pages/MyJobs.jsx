@@ -52,6 +52,46 @@ function MyJobs() {
     }
   }
 
+  async function handleStatusUpdate() {
+  if (!selectedJob || !nextStatus) {
+    setStatusMessage("Please select the next repair status.");
+    return;
+  }
+
+  try {
+    setUpdatingStatus(true);
+    setStatusMessage("");
+
+    const response = await updateMyJobStatus(
+      selectedJob.id,
+      nextStatus
+    );
+
+    const updatedAppointment = response.appointment;
+
+    setJobs((previousJobs) =>
+      previousJobs.map((job) =>
+        job.id === updatedAppointment.id
+          ? updatedAppointment
+          : job
+      )
+    );
+
+    setSelectedJob(updatedAppointment);
+    setNextStatus("");
+
+    setStatusMessage(
+      response.message || "Repair status updated successfully."
+    );
+  } catch (err) {
+    setStatusMessage(
+      err.message || "Failed to update repair status."
+    );
+  } finally {
+    setUpdatingStatus(false);
+  }
+}
+
   function handleSave(e) {
     e.preventDefault();
 
