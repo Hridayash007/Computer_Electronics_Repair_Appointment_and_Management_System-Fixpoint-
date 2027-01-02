@@ -21,12 +21,6 @@ import {
   getTechnicians,
   assignTechnicianToAppointment,
   getMyJobs,
-} from "../controllers/technicianController.js";
-
-import {
-  getTechnicians,
-  assignTechnicianToAppointment,
-  getMyJobs,
   updateMyJobStatus,
 } from "../controllers/technicianController.js";
 
