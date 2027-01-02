@@ -6,6 +6,8 @@ import {
   createAppointment,
   findAppointmentsByCustomer,
   findAllAppointments,
+  cancelCustomerAppointment,
+  rescheduleCustomerAppointment,
 } from "../models/appointmentModel.js";
 
 // Create appointment with optional attachments
@@ -80,5 +82,67 @@ export async function getAllAppointments(req, res) {
   res.json({
     message: "Appointments retrieved successfully",
     appointments,
+  });
+}
+
+ // Customer: Cancel their own appointment
+export async function cancelMyAppointment(req, res) {
+  const appointmentId = Number(req.params.id);
+
+  if (!Number.isInteger(appointmentId) || appointmentId <= 0) {
+    throw new AppError("Invalid appointment ID.", 400);
+  }
+
+  const appointment = await cancelCustomerAppointment(
+    appointmentId,
+    req.user.id
+  );
+
+  if (!appointment) {
+    throw new AppError(
+      "Appointment not found or it can no longer be cancelled.",
+      404
+    );
+  }
+
+  res.json({
+    message: "Appointment cancelled successfully.",
+    appointment,
+  });
+}
+
+// Customer: Reschedule their own appointment
+export async function rescheduleMyAppointment(req, res) {
+  const appointmentId = Number(req.params.id);
+  const { preferred_date, preferred_time } = req.body;
+
+  if (!Number.isInteger(appointmentId) || appointmentId <= 0) {
+    throw new AppError("Invalid appointment ID.", 400);
+  }
+
+  if (!preferred_date || !preferred_time) {
+    throw new AppError(
+      "Please provide both preferred date and time.",
+      400
+    );
+  }
+
+  const appointment = await rescheduleCustomerAppointment(
+    appointmentId,
+    req.user.id,
+    preferred_date,
+    preferred_time
+  );
+
+  if (!appointment) {
+    throw new AppError(
+      "Appointment not found or it can no longer be rescheduled.",
+      404
+    );
+  }
+
+  res.json({
+    message: "Appointment rescheduled successfully.",
+    appointment,
   });
 }
