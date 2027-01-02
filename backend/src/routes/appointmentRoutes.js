@@ -5,6 +5,8 @@ import {
   bookAppointment,
   getMyAppointments,
   getAllAppointments,
+  cancelMyAppointment,
+  rescheduleMyAppointment,
 } from "../controllers/appointmentController.js";
 
 import {
@@ -37,6 +39,20 @@ router.post(
 // Customer: View own appointments
 router.get("/my", requireAuth, getMyAppointments);
 
+// Customer: Cancel own appointment
+router.patch(
+  "/:id/cancel",
+  requireAuth,
+  cancelMyAppointment
+);
+
+// Customer: Reschedule own appointment
+router.patch(
+  "/:id/reschedule",
+  requireAuth,
+  rescheduleMyAppointment
+);
+
 // Admin: View all appointments
 router.get("/admin", requireAuth, requireAdmin, getAllAppointments);
 
@@ -64,8 +80,6 @@ router.get(
   getMyJobs
 );
 
-export default router;
-
 // Technician: Update status of an assigned job
 router.patch(
   "/technician/:id/status",
@@ -73,3 +87,5 @@ router.patch(
   requireTechnician,
   updateMyJobStatus
 );
+
+export default router;
